@@ -145,11 +145,11 @@ export const POPULAR_SERVICES = [
     icon: 'Sparkles',
     benefits: ['Prevents cavities', 'Fresh breath', 'Healthy gums'],
     featured: true,
-    // Swapped: images that were under whitening on the live site
-    image: '/pix/set-a-after.webp',
+    // beforeScaling.jpeg / afterScaling.jpeg
+    image: '/pix/set-b-after.webp',
     beforeAfter: {
-      before: '/pix/set-a-before.webp',
-      after: '/pix/set-a-after.webp',
+      before: '/pix/set-b-before.webp',
+      after: '/pix/set-b-after.webp',
     },
   },
   {
@@ -159,11 +159,11 @@ export const POPULAR_SERVICES = [
     icon: 'Lightbulb',
     benefits: ['Instant results', 'Safe and effective', 'Long-lasting'],
     featured: true,
-    // Swapped: images that were under cleaning on the live site
-    image: '/pix/set-b-after.webp',
+    // before.jpeg / after.jpeg
+    image: '/pix/set-a-after.webp',
     beforeAfter: {
-      before: '/pix/set-b-before.webp',
-      after: '/pix/set-b-after.webp',
+      before: '/pix/set-a-before.webp',
+      after: '/pix/set-a-after.webp',
     },
   },
   {
