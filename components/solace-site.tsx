@@ -86,6 +86,7 @@ const PIX = {
   hero: '/pix/hero.webp',
   aboutPrimary: '/pix/about-primary.webp',
   aboutSecondary: '/pix/about-secondary.webp',
+  reception: '/pix/reception.webp',
   missionBg: '/pix/mission-bg.webp',
   visionBg: '/pix/vision-bg.webp',
 }
@@ -698,6 +699,39 @@ export function AboutSection() {
           Learn more about us <CircleArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </Reveal>
+    </section>
+  )
+}
+
+export function ReceptionSection() {
+  return (
+    <section className="bg-muted/60">
+      <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
+        <SectionHeading
+          centered
+          eyebrow="Our reception"
+          title="A warm welcome from the moment you arrive"
+          body="Step into a calm, welcoming reception where our team is ready to greet you and make your visit feel easy."
+        />
+        <Reveal className="mt-12">
+          <div className="group relative overflow-hidden rounded-[2rem] border border-border shadow-xl">
+            <Image
+              src={PIX.reception}
+              alt="Solace Dentalcare clinic reception and waiting area"
+              width={1600}
+              height={1200}
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] sm:aspect-[16/10]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/85 via-primary/35 to-transparent p-6 pt-20 sm:p-8">
+              <p className="text-sm font-semibold text-secondary">Solace Dentalcare Clinic</p>
+              <p className="mt-1 max-w-xl font-serif text-2xl leading-tight text-primary-foreground sm:text-3xl">
+                Restoring your beautiful smile — starting at reception.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
     </section>
   )
 }
@@ -1750,6 +1784,7 @@ export function HomePage() {
         <HeroSection />
         <QuickActions />
         <AboutSection />
+        <ReceptionSection />
         <ServicesSection />
         <PopularServices />
         <TrustSection />
@@ -1809,6 +1844,7 @@ export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faq
         {type === 'about' && (
           <>
             <AboutSection />
+            <ReceptionSection />
             <ValuesSection />
             <MissionSection />
           </>
@@ -1824,6 +1860,7 @@ export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faq
         {type === 'contact' && (
           <>
             <TestimonialsSection compact />
+            <ReceptionSection />
             <AppointmentSection />
             <LocationMap />
           </>
