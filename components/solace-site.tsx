@@ -1745,36 +1745,25 @@ export function FinalCTA() {
 }
 
 export function SiteFooter() {
-  const socials = [
+  const whatsappHref = whatsappLink()
+  const followUs = [
+    { href: whatsappHref !== '#' ? whatsappHref : '', icon: MessageCircle, label: 'WhatsApp' },
     { href: CLINIC_CONFIG.social.tiktok, icon: Globe, label: 'TikTok' },
+    { href: CLINIC_CONFIG.social.facebook, icon: Globe, label: 'Facebook' },
     { href: CLINIC_CONFIG.social.instagram, icon: Globe, label: 'Instagram' },
-    { href: CLINIC_CONFIG.social.linkedin, icon: Globe, label: 'LinkedIn' },
-    { href: googleBusinessHref(), icon: Star, label: 'Google Business' },
-  ].filter((social) => social.href)
+  ].filter((item) => item.href)
+  const airtelHref = phoneHrefFor(CLINIC_CONFIG.contact.phone)
+  const officeHref = phoneHrefFor(CLINIC_CONFIG.contact.officeLine)
 
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_0.8fr_0.8fr_1.1fr]">
           <div>
             <Logo />
             <p className="mt-5 max-w-xs text-sm leading-6 text-muted-foreground">
-              {CLINIC_CONFIG.tagline}. Professional, affordable and gentle dental care for the whole family in Kampala.
+              {CLINIC_CONFIG.tagline}. Professional, affordable and gentle dental care for the whole family.
             </p>
-            <div className="mt-6 flex gap-2">
-              {socials.map(({ href, icon: SocialIcon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-accent hover:text-accent"
-                >
-                  <SocialIcon className="size-4" />
-                </a>
-              ))}
-            </div>
           </div>
           <div>
             <h3 className="text-sm font-bold text-primary">Explore</h3>
@@ -1787,29 +1776,58 @@ export function SiteFooter() {
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-primary">Services</h3>
+            <h3 className="text-sm font-bold text-primary">Follow Us</h3>
             <div className="mt-4 grid gap-3">
-              {SERVICES.map((service) => (
-                <Link key={service.id} href={`/services#${service.id}`} className="text-sm text-muted-foreground hover:text-primary">
-                  {service.name}
-                </Link>
+              {followUs.map(({ href, icon: SocialIcon, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+                >
+                  <SocialIcon className="size-4 shrink-0 text-secondary" />
+                  {label}
+                </a>
               ))}
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-primary">Contact</h3>
+            <h3 className="text-sm font-bold text-primary">Contacts</h3>
             <div className="mt-4 grid gap-3 text-sm text-muted-foreground">
+              <a
+                href={`mailto:${CLINIC_CONFIG.contact.email}`}
+                className="flex gap-2 transition-colors hover:text-primary"
+              >
+                <Mail className="size-4 shrink-0 text-secondary" />
+                {CLINIC_CONFIG.contact.email}
+              </a>
+              <a
+                href={whatsappHref !== '#' ? whatsappHref : undefined}
+                target={whatsappHref === '#' ? undefined : '_blank'}
+                rel="noreferrer"
+                className="flex gap-2 transition-colors hover:text-primary"
+              >
+                <MessageCircle className="size-4 shrink-0 text-secondary" />
+                WhatsApp {CLINIC_CONFIG.contact.whatsapp}
+              </a>
+              <a
+                href={airtelHref}
+                className="flex gap-2 transition-colors hover:text-primary"
+              >
+                <Phone className="size-4 shrink-0 text-secondary" />
+                Airtel {CLINIC_CONFIG.contact.phone}
+              </a>
+              <a
+                href={officeHref}
+                className="flex gap-2 transition-colors hover:text-primary"
+              >
+                <Phone className="size-4 shrink-0 text-secondary" />
+                Office {CLINIC_CONFIG.contact.officeLine}
+              </a>
               <p className="flex gap-2">
                 <MapPin className="size-4 shrink-0 text-secondary" />
                 {CLINIC_CONFIG.location.address}
-              </p>
-              <p className="flex gap-2">
-                <Phone className="size-4 shrink-0 text-secondary" />
-                {CLINIC_CONFIG.contact.phone}
-              </p>
-              <p className="flex gap-2">
-                <Mail className="size-4 shrink-0 text-secondary" />
-                {CLINIC_CONFIG.contact.email}
               </p>
               <a href={googleBusinessHref()} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-semibold text-primary hover:text-accent">
                 <Star className="size-4 shrink-0 text-accent" />

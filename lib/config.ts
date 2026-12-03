@@ -5,7 +5,7 @@ export const CLINIC_CONFIG = {
   name: 'Solace Dentalcare',
   tagline: 'Restoring your beautiful Smile',
   description:
-    'Professional, affordable and gentle dental care for the whole family in Kampala.',
+    'Professional, affordable and gentle dental care for the whole family.',
   established: 2016,
   location: {
     city: 'Kampala',
