@@ -744,7 +744,7 @@ export function ReceptionSection() {
                 className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] lg:aspect-auto lg:min-h-[420px]"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/80 via-primary/25 to-transparent p-5 pt-16">
-                <p className="text-sm font-semibold text-secondary">Treatment room</p>
+                <p className="text-sm font-semibold text-secondary">Treatment room 2</p>
                 <p className="mt-1 font-serif text-xl leading-tight text-primary-foreground">
                   Modern care in a calm surgery space.
                 </p>
@@ -828,11 +828,9 @@ function ServiceItemGallery({ item }: { item: string }) {
 }
 
 export function ServicesSection() {
-  const featured = SERVICES[1] ?? SERVICES[0]
-  const tabServices = SERVICES.filter((service) => service.id !== featured.id)
-  const [activeTab, setActiveTab] = useState(tabServices[0]?.id ?? SERVICES[0].id)
+  const [activeTab, setActiveTab] = useState(SERVICES[0].id)
   const [activeItem, setActiveItem] = useState<string | null>(null)
-  const activeService = SERVICES.find((service) => service.id === activeTab) ?? tabServices[0]
+  const activeService = SERVICES.find((service) => service.id === activeTab) ?? SERVICES[0]
 
   const toggleItem = (item: string) => {
     if (!SERVICE_ITEM_GALLERIES[item]) return
@@ -846,186 +844,91 @@ export function ServicesSection() {
           centered
           eyebrow="Our services"
           title="Comprehensive dental care for every smile"
-          body="From prevention to restoration and cosmetic care, our team supports your oral health at every stage."
+          body="Browse Preventive, Restorative, then Cosmetic care — in that order — and tap a treatment to learn more."
         />
 
-        <Reveal className="mt-14">
-          <article
-            id={featured.id}
-            className="relative overflow-hidden rounded-[2rem] border border-accent/40 bg-primary p-7 text-primary-foreground shadow-xl sm:p-10"
-          >
-            <span className="absolute right-6 top-6 z-10 flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-accent">
-              <GoldFlourish className="size-3" /> Most requested
-            </span>
-            <div className="absolute -right-8 -top-8 size-32 rounded-full bg-secondary/20" />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-              <div>
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                  <Icon name={featured.icon} className="size-6" />
-                </span>
-                <h3 className="mt-6 font-serif text-3xl font-semibold text-primary-foreground">{featured.name}</h3>
-                <p className="mt-3 max-w-xl leading-7 text-primary-foreground/70">{featured.description}</p>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {featured.items.map((item) => {
-                    const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
-                    const isOpen = activeItem === item
-                    return (
-                      <li key={item}>
-                        {hasGallery ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleItem(item)}
-                            aria-expanded={isOpen}
-                            className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition-colors ${
-                              isOpen
-                                ? 'bg-primary-foreground/10 text-accent'
-                                : 'text-primary-foreground/80 hover:bg-primary-foreground/5 hover:text-accent'
-                            }`}
-                          >
-                            <Check className="size-4 shrink-0 text-secondary" />
-                            <span className="font-semibold underline decoration-accent/40 underline-offset-4">{item}</span>
-                            <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                          </button>
-                        ) : (
-                          <span className="flex items-center gap-2 text-sm text-primary-foreground/80">
-                            <Check className="size-4 shrink-0 text-secondary" />
-                            {item}
-                          </span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-                <Link href="/contact#appointment" className="group/link mt-8 inline-flex items-center gap-2 text-sm font-bold text-accent">
-                  Book this service <CircleArrowRight className="size-4 transition-transform duration-200 group-hover/link:translate-x-1" />
-                </Link>
-              </div>
-              <div className="rounded-3xl border border-primary-foreground/10 bg-primary-foreground/5 p-5 backdrop-blur-sm">
-                {activeItem && SERVICE_ITEM_GALLERIES[activeItem] ? (
-                  <>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{activeItem} examples</p>
-                    <p className="mt-2 text-sm text-primary-foreground/65">Real results from crown restorations at Solace Dentalcare.</p>
-                    <ServiceItemGallery item={activeItem} />
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">What&apos;s included</p>
-                    <p className="mt-2 text-sm text-primary-foreground/65">Tap Crowns to see example photos.</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {featured.items.map((item) => {
-                        const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
-                        return hasGallery ? (
-                          <button
-                            key={item}
-                            type="button"
-                            onClick={() => toggleItem(item)}
-                            className="rounded-full bg-accent/20 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-foreground"
-                          >
-                            {item} · view photos
-                          </button>
-                        ) : (
-                          <span key={item} className="rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground/85">
-                            {item}
-                          </span>
-                        )
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </article>
-        </Reveal>
+        <div className="mt-12 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Service categories">
+          {SERVICES.map((service) => {
+            const isActive = activeTab === service.id
+            return (
+              <button
+                key={service.id}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveTab(service.id)
+                  setActiveItem(null)
+                }}
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-card text-muted-foreground ring-1 ring-border hover:text-primary'
+                }`}
+              >
+                {service.name.replace(' Care', '').replace(' Services', '').replace(' Dentistry', '')}
+              </button>
+            )
+          })}
+        </div>
 
-        <div className="mt-10">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-primary">Explore more care options</p>
-            <div role="tablist" aria-label="Service categories" className="flex flex-wrap gap-2">
-              {tabServices.map((service) => {
-                const isActive = activeTab === service.id
+        <Reveal key={activeService.id} className="mt-8">
+          <article
+            id={activeService.id}
+            role="tabpanel"
+            className="rounded-[2rem] border border-border bg-card p-7 shadow-sm sm:p-9"
+          >
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div className="max-w-2xl">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
+                  <Icon name={activeService.icon} className="size-5" />
+                </span>
+                <h3 className="mt-5 font-serif text-2xl font-semibold text-primary sm:text-3xl">{activeService.name}</h3>
+                <p className="mt-3 leading-7 text-muted-foreground">{activeService.description}</p>
+              </div>
+              <Link href="/contact#appointment" className="shrink-0">
+                <Button className="rounded-full">
+                  Book a visit <CircleArrowRight data-icon="inline-end" />
+                </Button>
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {activeService.items.map((item) => {
+                const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
+                const isOpen = activeItem === item
                 return (
-                  <button
-                    key={service.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      setActiveTab(service.id)
-                      setActiveItem(null)
-                    }}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                      isActive
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'bg-card text-muted-foreground ring-1 ring-border hover:text-primary'
-                    }`}
-                  >
-                    {service.name}
-                  </button>
+                  <li key={item} className="text-sm text-muted-foreground">
+                    {hasGallery ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleItem(item)}
+                        aria-expanded={isOpen}
+                        className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors ${
+                          isOpen ? 'bg-muted text-primary' : 'hover:bg-muted/70 hover:text-primary'
+                        }`}
+                      >
+                        <Check className="size-4 shrink-0 text-secondary" />
+                        <span className="font-semibold underline decoration-secondary/40 underline-offset-4">{item}</span>
+                        <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Check className="size-4 shrink-0 text-secondary" />
+                        {item}
+                      </span>
+                    )}
+                  </li>
                 )
               })}
-            </div>
-          </div>
-
-          {activeService && (
-            <Reveal key={activeService.id} className="mt-5">
-              <article
-                id={activeService.id}
-                role="tabpanel"
-                className="rounded-[2rem] border border-border bg-card p-7 shadow-sm sm:p-9"
-              >
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="max-w-2xl">
-                    <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
-                      <Icon name={activeService.icon} className="size-5" />
-                    </span>
-                    <h3 className="mt-5 font-serif text-2xl font-semibold text-primary sm:text-3xl">{activeService.name}</h3>
-                    <p className="mt-3 leading-7 text-muted-foreground">{activeService.description}</p>
-                  </div>
-                  <Link href="/contact#appointment" className="shrink-0">
-                    <Button className="rounded-full">
-                      Book a visit <CircleArrowRight data-icon="inline-end" />
-                    </Button>
-                  </Link>
-                </div>
-                <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {activeService.items.map((item) => {
-                    const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
-                    const isOpen = activeItem === item
-                    return (
-                      <li key={item} className="text-sm text-muted-foreground">
-                        {hasGallery ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleItem(item)}
-                            aria-expanded={isOpen}
-                            className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors ${
-                              isOpen ? 'bg-muted text-primary' : 'hover:bg-muted/70 hover:text-primary'
-                            }`}
-                          >
-                            <Check className="size-4 shrink-0 text-secondary" />
-                            <span className="font-semibold underline decoration-secondary/40 underline-offset-4">{item}</span>
-                            <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                          </button>
-                        ) : (
-                          <span className="flex items-center gap-2">
-                            <Check className="size-4 shrink-0 text-secondary" />
-                            {item}
-                          </span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-                {activeItem && SERVICE_ITEM_GALLERIES[activeItem] && activeService.items.includes(activeItem) ? (
-                  <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4">
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{activeItem} examples</p>
-                    <ServiceItemGallery item={activeItem} />
-                  </div>
-                ) : null}
-              </article>
-            </Reveal>
-          )}
-        </div>
+            </ul>
+            {activeItem && SERVICE_ITEM_GALLERIES[activeItem] && activeService.items.includes(activeItem) ? (
+              <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{activeItem} examples</p>
+                <ServiceItemGallery item={activeItem} />
+              </div>
+            ) : null}
+          </article>
+        </Reveal>
       </div>
     </section>
   )

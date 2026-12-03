@@ -115,8 +115,6 @@ export const SERVICES = [
     icon: 'Wrench',
     items: [
       'Fillings',
-      'Crowns',
-      'Bridges',
       'Root Canals',
       'Dentures',
       'Implants',
@@ -129,11 +127,15 @@ export const SERVICES = [
     icon: 'Sparkles',
     items: [
       'Teeth Whitening',
-      'Veneers',
-      'Smile Design',
-      'Bonding',
-      'Fixed Braces',
-      'Orthodontics Consultation',
+      'Braces',
+      'Clear Aligners',
+      'Enamel Shaping',
+      'Dental Bonding',
+      'Tooth Gems/Dental Jewelry',
+      'Crowns',
+      'Bridges',
+      'Retainers',
+      'Smile Makeover',
     ],
   },
 ]
@@ -277,7 +279,7 @@ export const SERVICE_ITEM_GALLERIES: Record<
     { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
     { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
   ],
-  'Fixed Braces': [
+  Braces: [
     {
       src: '/pix/braces.webp',
       alt: 'Metal braces and invisible braces options at Solace Dentalcare',
