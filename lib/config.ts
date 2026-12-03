@@ -139,21 +139,6 @@ export const SERVICES = [
 
 export const POPULAR_SERVICES = [
   {
-    id: 'cleaning',
-    name: 'Professional Cleaning',
-    description:
-      'Scaling and polishing to remove plaque and tartar for a fresh, clean mouth.',
-    icon: 'Sparkles',
-    benefits: ['Prevents cavities', 'Fresh breath', 'Healthy gums'],
-    featured: true,
-    // beforeScaling.jpeg / afterScaling.jpeg
-    image: '/pix/set-b-after.webp',
-    beforeAfter: {
-      before: '/pix/set-b-before.webp',
-      after: '/pix/set-b-after.webp',
-    },
-  },
-  {
     id: 'whitening',
     name: 'Teeth Whitening',
     description: 'Brighten your smile with professional whitening treatments.',
@@ -165,6 +150,21 @@ export const POPULAR_SERVICES = [
     beforeAfter: {
       before: '/pix/set-a-before.webp',
       after: '/pix/set-a-after.webp',
+    },
+  },
+  {
+    id: 'cleaning',
+    name: 'Professional Cleaning',
+    description:
+      'Scaling and polishing to remove plaque and tartar for a fresh, clean mouth.',
+    icon: 'Sparkles',
+    benefits: ['Prevents cavities', 'Fresh breath', 'Healthy gums'],
+    featured: false,
+    // beforeScaling.jpeg / afterScaling.jpeg
+    image: '/pix/set-b-after.webp',
+    beforeAfter: {
+      before: '/pix/set-b-before.webp',
+      after: '/pix/set-b-after.webp',
     },
   },
   {

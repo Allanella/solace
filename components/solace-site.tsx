@@ -1033,19 +1033,22 @@ export function ServicesSection() {
 
 export function PopularServices() {
   const featured = POPULAR_SERVICES.filter((service) => service.featured)
-  const exploreTabs = POPULAR_SERVICES
-  const [activeTab, setActiveTab] = useState(exploreTabs.find((s) => !s.featured)?.id ?? exploreTabs[0].id)
-  const activeService = exploreTabs.find((service) => service.id === activeTab) ?? exploreTabs[0]
+  const exploreTabs = POPULAR_SERVICES.filter((service) => !service.featured)
+  const [activeTab, setActiveTab] = useState(exploreTabs[0]?.id ?? POPULAR_SERVICES[0].id)
+  const activeService =
+    exploreTabs.find((service) => service.id === activeTab) ??
+    POPULAR_SERVICES.find((service) => service.id === activeTab) ??
+    exploreTabs[0]
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
       <SectionHeading
         eyebrow="Popular treatments"
         title="Small changes. Big confidence."
-        body="See real before-and-after results from professional cleaning and whitening, then explore every treatment in the tabs below."
+        body="See real before-and-after whitening results, then explore cleaning, checkups, and more in the tabs below."
       />
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
+      <div className={`mt-12 grid gap-6 ${featured.length > 1 ? 'lg:grid-cols-2' : 'max-w-3xl'}`}>
         {featured.map((service, index) => (
           <Reveal key={service.id} delay={index * 100}>
             <article className="group overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
