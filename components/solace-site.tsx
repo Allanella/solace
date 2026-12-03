@@ -1741,7 +1741,17 @@ export function SiteFooter() {
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Solace Dentalcare. All rights reserved.</p>
-          <p>Built around better patient experiences.</p>
+          <p className="sm:text-right">
+            Developed by <span className="font-medium text-primary/80">Baliddawa Allan</span>
+            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 sm:justify-end">
+              <a href="tel:+256700966715" className="transition-colors hover:text-primary">
+                0700 966 715
+              </a>
+              <a href="tel:+256785639406" className="transition-colors hover:text-primary">
+                0785 639 406
+              </a>
+            </span>
+          </p>
         </div>
       </div>
     </footer>
