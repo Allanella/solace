@@ -248,14 +248,6 @@ export const TEAM_MEMBERS = [
     image: null,
   },
   {
-    id: 'kayanja-david',
-    name: 'Kayanja David',
-    role: 'Senior dental officer',
-    qualifications: 'Senior Dental Officer',
-    bio: 'Brings extensive experience in restorative and preventive dentistry, ensuring patients receive top-tier treatment.',
-    image: null,
-  },
-  {
     id: 'nakayima-caroline',
     name: 'Nakayima Caroline',
     role: 'Dental Assistant | Dental Nurse',
@@ -272,6 +264,18 @@ export const TEAM_MEMBERS = [
     image: null,
   },
 ]
+
+/** Optional photo galleries for individual service items (shown when that item is selected). */
+export const SERVICE_ITEM_GALLERIES: Record<
+  string,
+  { src: string; alt: string }[]
+> = {
+  Crowns: [
+    { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
+    { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
+    { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
+  ],
+}
 
 export const APPOINTMENT_STEPS = [
   {

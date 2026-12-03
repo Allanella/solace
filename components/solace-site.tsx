@@ -37,6 +37,7 @@ import {
   FAQ_ITEMS,
   NAVIGATION,
   POPULAR_SERVICES,
+  SERVICE_ITEM_GALLERIES,
   SERVICES,
   TEAM_MEMBERS,
   TRUST_POINTS,
@@ -87,6 +88,7 @@ const PIX = {
   aboutPrimary: '/pix/about-primary.webp',
   aboutSecondary: '/pix/about-secondary.webp',
   reception: '/pix/reception.webp',
+  surgeryRoom: '/pix/surgery-room.webp',
   missionBg: '/pix/mission-bg.webp',
   visionBg: '/pix/vision-bg.webp',
 }
@@ -97,7 +99,6 @@ const PIX = {
  *  All files live in /public/pix/. */
 const TEAM_PHOTOS: Record<string, string> = {
   'kafeero-peter': '/pix/team-kafeero-peter.webp',
-  'kayanja-david': '/pix/team-kayanja-david.webp',
   'nakayima-caroline': '/pix/team-nakayima-caroline.webp',
   'nansukusa-sophie': '/pix/team-nansukusa-sophie.webp',
 }
@@ -709,28 +710,48 @@ export function ReceptionSection() {
       <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
         <SectionHeading
           centered
-          eyebrow="Our reception"
+          eyebrow="Our clinic"
           title="A warm welcome from the moment you arrive"
-          body="Step into a calm, welcoming reception where our team is ready to greet you and make your visit feel easy."
+          body="From the front desk to our treatment rooms, every space is set up for comfort, care, and a calmer dental visit."
         />
-        <Reveal className="mt-12">
-          <div className="group relative overflow-hidden rounded-[2rem] border border-border shadow-xl">
-            <Image
-              src={PIX.reception}
-              alt="Solace Dentalcare clinic reception and waiting area"
-              width={1600}
-              height={1200}
-              sizes="(min-width: 1280px) 1200px, 100vw"
-              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] sm:aspect-[16/10]"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/85 via-primary/35 to-transparent p-6 pt-20 sm:p-8">
-              <p className="text-sm font-semibold text-secondary">Solace Dentalcare Clinic</p>
-              <p className="mt-1 max-w-xl font-serif text-2xl leading-tight text-primary-foreground sm:text-3xl">
-                Restoring your beautiful smile — starting at reception.
-              </p>
+        <div className="mt-12 grid gap-5 lg:grid-cols-[1.35fr_0.85fr]">
+          <Reveal>
+            <div className="group relative h-full overflow-hidden rounded-[2rem] border border-border shadow-xl">
+              <Image
+                src={PIX.reception}
+                alt="Solace Dentalcare clinic reception and waiting area"
+                width={1600}
+                height={1200}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/85 via-primary/35 to-transparent p-6 pt-20 sm:p-8">
+                <p className="text-sm font-semibold text-secondary">Solace Dentalcare Clinic</p>
+                <p className="mt-1 max-w-xl font-serif text-2xl leading-tight text-primary-foreground sm:text-3xl">
+                  Restoring your beautiful Smile starts at the front desk
+                </p>
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="group relative overflow-hidden rounded-[2rem] border border-border shadow-xl">
+              <Image
+                src={PIX.surgeryRoom}
+                alt="Solace Dentalcare surgery and treatment room"
+                width={800}
+                height={1200}
+                sizes="(min-width: 1024px) 35vw, 100vw"
+                className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] lg:aspect-auto lg:min-h-[420px]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/80 via-primary/25 to-transparent p-5 pt-16">
+                <p className="text-sm font-semibold text-secondary">Treatment room</p>
+                <p className="mt-1 font-serif text-xl leading-tight text-primary-foreground">
+                  Modern care in a calm surgery space.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   )
@@ -779,11 +800,38 @@ function BeforeAfter({
   )
 }
 
+function ServiceItemGallery({ item }: { item: string }) {
+  const gallery = SERVICE_ITEM_GALLERIES[item]
+  if (!gallery?.length) return null
+
+  return (
+    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      {gallery.map((photo) => (
+        <div key={photo.src} className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/60 bg-muted">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="(min-width: 640px) 30vw, 90vw"
+            className="object-cover"
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function ServicesSection() {
   const featured = SERVICES[1] ?? SERVICES[0]
   const tabServices = SERVICES.filter((service) => service.id !== featured.id)
   const [activeTab, setActiveTab] = useState(tabServices[0]?.id ?? SERVICES[0].id)
+  const [activeItem, setActiveItem] = useState<string | null>(null)
   const activeService = SERVICES.find((service) => service.id === activeTab) ?? tabServices[0]
+
+  const toggleItem = (item: string) => {
+    if (!SERVICE_ITEM_GALLERIES[item]) return
+    setActiveItem((current) => (current === item ? null : item))
+  }
 
   return (
     <section className="bg-muted/60">
@@ -804,7 +852,7 @@ export function ServicesSection() {
               <GoldFlourish className="size-3" /> Most requested
             </span>
             <div className="absolute -right-8 -top-8 size-32 rounded-full bg-secondary/20" />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+            <div className="relative grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
               <div>
                 <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
                   <Icon name={featured.icon} className="size-6" />
@@ -812,26 +860,72 @@ export function ServicesSection() {
                 <h3 className="mt-6 font-serif text-3xl font-semibold text-primary-foreground">{featured.name}</h3>
                 <p className="mt-3 max-w-xl leading-7 text-primary-foreground/70">{featured.description}</p>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {featured.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2 text-sm text-primary-foreground/80">
-                      <Check className="size-4 shrink-0 text-secondary" />
-                      {item}
-                    </li>
-                  ))}
+                  {featured.items.map((item) => {
+                    const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
+                    const isOpen = activeItem === item
+                    return (
+                      <li key={item}>
+                        {hasGallery ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(item)}
+                            aria-expanded={isOpen}
+                            className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm transition-colors ${
+                              isOpen
+                                ? 'bg-primary-foreground/10 text-accent'
+                                : 'text-primary-foreground/80 hover:bg-primary-foreground/5 hover:text-accent'
+                            }`}
+                          >
+                            <Check className="size-4 shrink-0 text-secondary" />
+                            <span className="font-semibold underline decoration-accent/40 underline-offset-4">{item}</span>
+                            <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                        ) : (
+                          <span className="flex items-center gap-2 text-sm text-primary-foreground/80">
+                            <Check className="size-4 shrink-0 text-secondary" />
+                            {item}
+                          </span>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
                 <Link href="/contact#appointment" className="group/link mt-8 inline-flex items-center gap-2 text-sm font-bold text-accent">
                   Book this service <CircleArrowRight className="size-4 transition-transform duration-200 group-hover/link:translate-x-1" />
                 </Link>
               </div>
               <div className="rounded-3xl border border-primary-foreground/10 bg-primary-foreground/5 p-5 backdrop-blur-sm">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">What&apos;s included</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {featured.items.map((item) => (
-                    <span key={item} className="rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground/85">
-                      {item}
-                    </span>
-                  ))}
-                </div>
+                {activeItem && SERVICE_ITEM_GALLERIES[activeItem] ? (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{activeItem} examples</p>
+                    <p className="mt-2 text-sm text-primary-foreground/65">Real results from crown restorations at Solace Dentalcare.</p>
+                    <ServiceItemGallery item={activeItem} />
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">What&apos;s included</p>
+                    <p className="mt-2 text-sm text-primary-foreground/65">Tap Crowns to see example photos.</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {featured.items.map((item) => {
+                        const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
+                        return hasGallery ? (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => toggleItem(item)}
+                            className="rounded-full bg-accent/20 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-foreground"
+                          >
+                            {item} · view photos
+                          </button>
+                        ) : (
+                          <span key={item} className="rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground/85">
+                            {item}
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </article>
@@ -849,7 +943,10 @@ export function ServicesSection() {
                     role="tab"
                     type="button"
                     aria-selected={isActive}
-                    onClick={() => setActiveTab(service.id)}
+                    onClick={() => {
+                      setActiveTab(service.id)
+                      setActiveItem(null)
+                    }}
                     className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
                       isActive
                         ? 'bg-primary text-primary-foreground shadow-sm'
@@ -885,13 +982,40 @@ export function ServicesSection() {
                   </Link>
                 </div>
                 <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {activeService.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Check className="size-4 shrink-0 text-secondary" />
-                      {item}
-                    </li>
-                  ))}
+                  {activeService.items.map((item) => {
+                    const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
+                    const isOpen = activeItem === item
+                    return (
+                      <li key={item} className="text-sm text-muted-foreground">
+                        {hasGallery ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(item)}
+                            aria-expanded={isOpen}
+                            className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors ${
+                              isOpen ? 'bg-muted text-primary' : 'hover:bg-muted/70 hover:text-primary'
+                            }`}
+                          >
+                            <Check className="size-4 shrink-0 text-secondary" />
+                            <span className="font-semibold underline decoration-secondary/40 underline-offset-4">{item}</span>
+                            <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <Check className="size-4 shrink-0 text-secondary" />
+                            {item}
+                          </span>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
+                {activeItem && SERVICE_ITEM_GALLERIES[activeItem] && activeService.items.includes(activeItem) ? (
+                  <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{activeItem} examples</p>
+                    <ServiceItemGallery item={activeItem} />
+                  </div>
+                ) : null}
               </article>
             </Reveal>
           )}
@@ -1188,7 +1312,7 @@ export function TeamSection() {
           title="People who care about your smile"
           body="Meet the team behind Solace Dentalcare."
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEAM_MEMBERS.map((member, index) => {
             const imgSrc = TEAM_PHOTOS[member.id] ?? null
 
