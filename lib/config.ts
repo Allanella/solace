@@ -131,6 +131,7 @@ export const SERVICES = [
       'Veneers',
       'Smile Design',
       'Bonding',
+      'Fixed Braces',
       'Orthodontics Consultation',
     ],
   },
@@ -274,6 +275,12 @@ export const SERVICE_ITEM_GALLERIES: Record<
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
     { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
     { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
+  ],
+  'Fixed Braces': [
+    {
+      src: '/pix/braces.webp',
+      alt: 'Metal braces and invisible braces options at Solace Dentalcare',
+    },
   ],
 }
 

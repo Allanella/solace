@@ -803,16 +803,22 @@ function BeforeAfter({
 function ServiceItemGallery({ item }: { item: string }) {
   const gallery = SERVICE_ITEM_GALLERIES[item]
   if (!gallery?.length) return null
+  const multi = gallery.length > 1
 
   return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+    <div className={`mt-5 grid gap-3 ${multi ? 'sm:grid-cols-3' : 'max-w-md'}`}>
       {gallery.map((photo) => (
-        <div key={photo.src} className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/60 bg-muted">
+        <div
+          key={photo.src}
+          className={`relative overflow-hidden rounded-2xl border border-border/60 bg-muted ${
+            multi ? 'aspect-[4/3]' : 'aspect-[15/16]'
+          }`}
+        >
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(min-width: 640px) 30vw, 90vw"
+            sizes={multi ? '(min-width: 640px) 30vw, 90vw' : '(min-width: 768px) 28vw, 90vw'}
             className="object-cover"
           />
         </div>
