@@ -1768,7 +1768,7 @@ export function SiteFooter() {
           <div>
             <h3 className="text-sm font-bold text-primary">Explore</h3>
             <div className="mt-4 grid gap-3">
-              {NAVIGATION.slice(0, 4).map((item) => (
+              {NAVIGATION.filter((item) => item.href !== '/contact').map((item) => (
                 <Link key={item.href} href={item.href} className="text-sm text-muted-foreground hover:text-primary">
                   {item.label}
                 </Link>
