@@ -115,9 +115,12 @@ export const SERVICES = [
     icon: 'Wrench',
     items: [
       'Fillings',
-      'Root Canals',
+      'Inlays and Onlays',
+      'Dental Crowns',
+      'Dental Bridges',
+      'Root Canal Treatments',
+      'Dental Implants',
       'Dentures',
-      'Implants',
     ],
   },
   {
@@ -278,6 +281,35 @@ export const SERVICE_ITEM_GALLERIES: Record<
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
     { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
     { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
+  ],
+  'Dental Crowns': [
+    { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
+    { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
+    { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
+  ],
+  Bridges: [
+    {
+      src: '/pix/dental-bridge.webp',
+      alt: 'Dental bridge restoring a missing tooth',
+    },
+  ],
+  'Dental Bridges': [
+    {
+      src: '/pix/dental-bridge.webp',
+      alt: 'Dental bridge restoring a missing tooth',
+    },
+  ],
+  'Dental Implants': [
+    {
+      src: '/pix/dental-implant.webp',
+      alt: 'Dental implant compared with a traditional bridge',
+    },
+  ],
+  'Root Canal Treatments': [
+    {
+      src: '/pix/root-canal.webp',
+      alt: 'Root canal treatment on a molar',
+    },
   ],
   Braces: [
     {

@@ -10,6 +10,8 @@ import {
   Check,
   CheckCircle,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CircleArrowRight,
   Clock3,
   Crown,
@@ -800,6 +802,16 @@ function BeforeAfter({
   )
 }
 
+const SERVICE_ITEM_BLURBS: Record<string, string> = {
+  Crowns: 'Restore strength and shape with natural-looking crowns.',
+  'Dental Crowns': 'Restore strength and shape with natural-looking crowns.',
+  Bridges: 'Replace missing teeth with a secure dental bridge.',
+  'Dental Bridges': 'Replace missing teeth with a secure dental bridge.',
+  'Dental Implants': 'A lasting option that replaces a tooth from root to crown.',
+  'Root Canal Treatments': 'Relieve pain and save your natural tooth with gentle care.',
+  Braces: 'Straighten your smile with metal or ceramic braces.',
+}
+
 function ServiceItemGallery({ item }: { item: string }) {
   const gallery = SERVICE_ITEM_GALLERIES[item]
   if (!gallery?.length) return null
@@ -811,18 +823,87 @@ function ServiceItemGallery({ item }: { item: string }) {
         <div
           key={photo.src}
           className={`relative overflow-hidden rounded-2xl border border-border/60 bg-muted ${
-            multi ? 'aspect-[4/3]' : 'aspect-[15/16]'
+            multi ? 'aspect-[4/3]' : 'aspect-[4/3]'
           }`}
         >
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes={multi ? '(min-width: 640px) 30vw, 90vw' : '(min-width: 768px) 28vw, 90vw'}
+            sizes={multi ? '(min-width: 640px) 30vw, 90vw' : '(min-width: 768px) 40vw, 90vw'}
             className="object-cover"
           />
         </div>
       ))}
+    </div>
+  )
+}
+
+function ServiceSlideshow({ items }: { items: string[] }) {
+  const slides = items.filter((item) => SERVICE_ITEM_GALLERIES[item]?.length)
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    setIndex(0)
+  }, [items])
+
+  if (slides.length === 0) return null
+
+  const current = slides[Math.min(index, slides.length - 1)]
+  const photos = SERVICE_ITEM_GALLERIES[current] ?? []
+  const photo = photos[0]
+
+  const go = (direction: -1 | 1) => {
+    setIndex((value) => (value + direction + slides.length) % slides.length)
+  }
+
+  return (
+    <div className="mt-8 overflow-hidden rounded-[1.75rem] border border-border bg-muted/40">
+      <div className="grid md:grid-cols-[1.05fr_0.95fr]">
+        <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[300px]">
+          {photo ? (
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 768px) 45vw, 100vw"
+              className="object-cover"
+            />
+          ) : null}
+        </div>
+        <div className="flex flex-col justify-center p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+            {index + 1} / {slides.length}
+          </p>
+          <h4 className="mt-3 font-serif text-2xl font-semibold text-primary">{current}</h4>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            {SERVICE_ITEM_BLURBS[current] ?? 'Ask our team how this treatment can support your smile.'}
+          </p>
+          <div className="mt-6 flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Previous treatment"
+              onClick={() => go(-1)}
+              className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next treatment"
+              onClick={() => go(1)}
+              className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+            <Link href="/contact#appointment" className="ml-auto">
+              <Button className="rounded-full">
+                Book this treatment <CircleArrowRight data-icon="inline-end" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -844,7 +925,7 @@ export function ServicesSection() {
           centered
           eyebrow="Our services"
           title="Comprehensive dental care for every smile"
-          body="Browse Preventive, Restorative, then Cosmetic care — in that order — and tap a treatment to learn more."
+          body="Browse Preventive, Restorative, then Cosmetic care — use the slideshow arrows to move through treatments with photos."
         />
 
         <div className="mt-12 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Service categories">
@@ -921,6 +1002,7 @@ export function ServicesSection() {
                 )
               })}
             </ul>
+            <ServiceSlideshow key={activeService.id} items={activeService.items} />
             {activeItem && SERVICE_ITEM_GALLERIES[activeItem] && activeService.items.includes(activeItem) ? (
               <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{activeItem} examples</p>
