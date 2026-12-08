@@ -86,8 +86,9 @@ function reviewSummary() {
 }
 
 const PIX = {
-  hero: '/pix/hero.webp',
-  aboutPrimary: '/pix/about-primary.webp',
+  // Swap: about-primary leads the homepage hero; former hero moves to About
+  hero: '/pix/about-primary.webp',
+  aboutPrimary: '/pix/hero.webp',
   aboutSecondary: '/pix/about-secondary.webp',
   reception: '/pix/reception.webp',
   surgeryRoom: '/pix/surgery-room.webp',
@@ -218,21 +219,63 @@ function Reveal({
   )
 }
 
+/** Auto-advancing slideshow index with pause support (hover/focus). */
+function useAutoSlide(length: number, intervalMs = 5000) {
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    setIndex(0)
+  }, [length])
+
+  useEffect(() => {
+    if (length < 2 || paused) return
+    const id = window.setInterval(() => {
+      setIndex((value) => (value + 1) % length)
+    }, intervalMs)
+    return () => window.clearInterval(id)
+  }, [length, intervalMs, paused])
+
+  const go = (direction: -1 | 1) => {
+    setIndex((value) => (value + direction + length) % length)
+  }
+
+  return {
+    index,
+    setIndex,
+    go,
+    paused,
+    pause: () => setPaused(true),
+    resume: () => setPaused(false),
+  }
+}
+
+function AnimatedSlide({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return <div className={`animate-slide-fade ${className}`}>{children}</div>
+}
+
 function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-3" aria-label="Solace Dentalcare home">
-      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary shadow-sm transition-transform duration-300 group-hover:-rotate-6">
+      <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary p-1.5 shadow-md transition-transform duration-300 group-hover:-rotate-6 sm:size-16">
         <Image
           src="/pix/solaceLogo.PNG"
           alt="Solace Dentalcare logo"
-          width={40}
-          height={40}
+          width={64}
+          height={64}
+          priority
           className="size-full object-contain"
         />
       </span>
       <span className="leading-none">
-        <span className="block font-serif text-lg font-bold tracking-tight text-primary">solace</span>
-        <span className="mt-1 block text-[10px] font-medium tracking-[0.2em] text-muted-foreground">dentalcare</span>
+        <span className="block font-serif text-xl font-bold tracking-tight text-primary sm:text-2xl">solace</span>
+        <span className="mt-1 block text-[11px] font-medium tracking-[0.2em] text-muted-foreground sm:text-xs">dentalcare</span>
       </span>
     </Link>
   )
@@ -345,7 +388,7 @@ export function SiteHeader() {
         scrolled ? 'border-border bg-background/95 shadow-sm backdrop-blur-lg' : 'border-transparent bg-background/80 backdrop-blur-md'
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
+      <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Logo />
 
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
@@ -658,16 +701,16 @@ export function QuickActions() {
 
 export function AboutSection() {
   return (
-    <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-32">
+    <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28">
       <Reveal className="relative">
-        <div className="absolute -left-6 -top-6 size-24 rounded-3xl bg-secondary/15" />
-        <div className="group relative overflow-hidden rounded-[2rem] shadow-2xl">
+        <div className="group relative overflow-hidden rounded-[2rem] shadow-xl">
           <Image
             src={PIX.aboutPrimary}
             alt="Inside the Solace Dentalcare clinic"
             width={900}
-            height={900}
-            className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            height={700}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="aspect-[5/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 to-transparent p-6 pt-16">
             <p className="text-sm font-semibold text-secondary">Since {CLINIC_CONFIG.established}</p>
@@ -675,18 +718,6 @@ export function AboutSection() {
               A calmer, kinder way to care for your smile.
             </h3>
           </div>
-        </div>
-        <div className="absolute -bottom-8 -right-6 hidden w-48 overflow-hidden rounded-2xl border-4 border-background shadow-xl transition-transform duration-300 hover:-translate-y-1 sm:block">
-          <Image
-            src={PIX.aboutSecondary}
-            alt="Dental team at work"
-            width={400}
-            height={400}
-            className="aspect-square w-full object-cover"
-          />
-        </div>
-        <div className="absolute -left-4 -top-4 flex size-16 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-lg">
-          <Stethoscope className="size-7" />
         </div>
       </Reveal>
       <Reveal delay={120}>
@@ -706,54 +737,82 @@ export function AboutSection() {
   )
 }
 
+const CLINIC_GALLERY = [
+  {
+    src: PIX.reception,
+    eyebrow: 'Front desk',
+    title: 'Restoring your beautiful Smile starts at the front desk',
+    body: 'A calm welcome from the moment you arrive — our reception team is ready to guide your visit.',
+  },
+  {
+    src: PIX.surgeryRoom,
+    eyebrow: 'Treatment room 2',
+    title: 'Modern care in a calm surgery space',
+    body: 'Clean, well-equipped treatment rooms designed for comfort and focused dental care.',
+  },
+]
+
 export function ReceptionSection() {
+  const { index, go, pause, resume } = useAutoSlide(CLINIC_GALLERY.length, 5500)
+  const slide = CLINIC_GALLERY[index]
+
   return (
     <section className="bg-muted/60">
-      <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
         <SectionHeading
           centered
           eyebrow="Our clinic"
           title="A warm welcome from the moment you arrive"
-          body="From the front desk to our treatment rooms, every space is set up for comfort, care, and a calmer dental visit."
+          body="Our clinic gallery plays automatically — hover to pause, or use the arrows anytime."
         />
-        <div className="mt-12 grid gap-5 lg:grid-cols-[1.35fr_0.85fr]">
-          <Reveal>
-            <div className="group relative h-full overflow-hidden rounded-[2rem] border border-border shadow-xl">
-              <Image
-                src={PIX.reception}
-                alt="Solace Dentalcare clinic reception and waiting area"
-                width={1600}
-                height={1200}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[420px]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/85 via-primary/35 to-transparent p-6 pt-20 sm:p-8">
-                <p className="text-sm font-semibold text-secondary">Solace Dentalcare Clinic</p>
-                <p className="mt-1 max-w-xl font-serif text-2xl leading-tight text-primary-foreground sm:text-3xl">
-                  Restoring your beautiful Smile starts at the front desk
-                </p>
-              </div>
+        <Reveal className="mt-10">
+          <div
+            className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl md:grid md:grid-cols-[1.15fr_0.85fr]"
+            onMouseEnter={pause}
+            onMouseLeave={resume}
+            onFocusCapture={pause}
+            onBlurCapture={resume}
+          >
+            <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[380px]">
+              <AnimatedSlide key={slide.src} className="absolute inset-0">
+                <Image
+                  src={slide.src}
+                  alt={slide.title}
+                  fill
+                  sizes="(min-width: 768px) 55vw, 100vw"
+                  className="object-cover"
+                />
+              </AnimatedSlide>
             </div>
-          </Reveal>
-          <Reveal delay={120}>
-            <div className="group relative overflow-hidden rounded-[2rem] border border-border shadow-xl">
-              <Image
-                src={PIX.surgeryRoom}
-                alt="Solace Dentalcare surgery and treatment room"
-                width={800}
-                height={1200}
-                sizes="(min-width: 1024px) 35vw, 100vw"
-                className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] lg:aspect-auto lg:min-h-[420px]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/80 via-primary/25 to-transparent p-5 pt-16">
-                <p className="text-sm font-semibold text-secondary">Treatment room 2</p>
-                <p className="mt-1 font-serif text-xl leading-tight text-primary-foreground">
-                  Modern care in a calm surgery space.
-                </p>
+            <AnimatedSlide key={`${slide.src}-copy`} className="flex flex-col justify-center p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                {slide.eyebrow} · {index + 1}/{CLINIC_GALLERY.length}
+              </p>
+              <h3 className="mt-4 font-serif text-2xl font-semibold leading-tight text-primary sm:text-3xl">
+                {slide.title}
+              </h3>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">{slide.body}</p>
+              <div className="mt-8 flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Previous clinic photo"
+                  onClick={() => go(-1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next clinic photo"
+                  onClick={() => go(1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
               </div>
-            </div>
-          </Reveal>
-        </div>
+            </AnimatedSlide>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
@@ -841,11 +900,7 @@ function ServiceItemGallery({ item }: { item: string }) {
 
 function ServiceSlideshow({ items }: { items: string[] }) {
   const slides = items.filter((item) => SERVICE_ITEM_GALLERIES[item]?.length)
-  const [index, setIndex] = useState(0)
-
-  useEffect(() => {
-    setIndex(0)
-  }, [items])
+  const { index, go, pause, resume } = useAutoSlide(slides.length, 5000)
 
   if (slides.length === 0) return null
 
@@ -853,25 +908,29 @@ function ServiceSlideshow({ items }: { items: string[] }) {
   const photos = SERVICE_ITEM_GALLERIES[current] ?? []
   const photo = photos[0]
 
-  const go = (direction: -1 | 1) => {
-    setIndex((value) => (value + direction + slides.length) % slides.length)
-  }
-
   return (
-    <div className="mt-8 overflow-hidden rounded-[1.75rem] border border-border bg-muted/40">
+    <div
+      className="mt-8 overflow-hidden rounded-[1.75rem] border border-border bg-muted/40"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocusCapture={pause}
+      onBlurCapture={resume}
+    >
       <div className="grid md:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[300px]">
+        <div className="relative aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[300px]">
           {photo ? (
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="(min-width: 768px) 45vw, 100vw"
-              className="object-cover"
-            />
+            <AnimatedSlide key={photo.src + current} className="absolute inset-0">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(min-width: 768px) 45vw, 100vw"
+                className="object-cover"
+              />
+            </AnimatedSlide>
           ) : null}
         </div>
-        <div className="flex flex-col justify-center p-6 sm:p-8">
+        <AnimatedSlide key={current} className="flex flex-col justify-center p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
             {index + 1} / {slides.length}
           </p>
@@ -902,7 +961,7 @@ function ServiceSlideshow({ items }: { items: string[] }) {
               </Button>
             </Link>
           </div>
-        </div>
+        </AnimatedSlide>
       </div>
     </div>
   )
@@ -925,7 +984,7 @@ export function ServicesSection() {
           centered
           eyebrow="Our services"
           title="Comprehensive dental care for every smile"
-          body="Browse Preventive, Restorative, then Cosmetic care — use the slideshow arrows to move through treatments with photos."
+          body="Browse Preventive, Restorative, then Cosmetic care — each category’s photo gallery advances on its own."
         />
 
         <div className="mt-12 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Service categories">
@@ -1017,141 +1076,96 @@ export function ServicesSection() {
 }
 
 export function PopularServices() {
-  const featured = POPULAR_SERVICES.filter((service) => service.featured)
-  const exploreTabs = POPULAR_SERVICES.filter((service) => !service.featured)
-  const [activeTab, setActiveTab] = useState(exploreTabs[0]?.id ?? POPULAR_SERVICES[0].id)
-  const activeService =
-    exploreTabs.find((service) => service.id === activeTab) ??
-    POPULAR_SERVICES.find((service) => service.id === activeTab) ??
-    exploreTabs[0]
+  // Whitening leads; cleaning (and checkup) sit in the same slideshow to reduce clutter
+  const slides = [
+    ...POPULAR_SERVICES.filter((service) => service.id === 'whitening'),
+    ...POPULAR_SERVICES.filter((service) => service.id !== 'whitening'),
+  ]
+  const { index, go, pause, resume } = useAutoSlide(slides.length, 5500)
+  const service = slides[index] ?? slides[0]
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
+    <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
       <SectionHeading
         eyebrow="Popular treatments"
         title="Small changes. Big confidence."
-        body="See real before-and-after whitening results, then explore cleaning, checkups, and more in the tabs below."
+        body="This gallery advances on its own — Teeth Whitening, then Professional Cleaning and Routine Checkup."
       />
 
-      <div className={`mt-12 grid gap-6 ${featured.length > 1 ? 'lg:grid-cols-2' : 'max-w-3xl'}`}>
-        {featured.map((service, index) => (
-          <Reveal key={service.id} delay={index * 100}>
-            <article className="group overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <Reveal className="mt-10">
+        <article
+          className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm"
+          onMouseEnter={pause}
+          onMouseLeave={resume}
+          onFocusCapture={pause}
+          onBlurCapture={resume}
+        >
+          <div className="p-3 sm:p-4 md:grid md:grid-cols-[1.1fr_0.9fr] md:gap-2">
+            <AnimatedSlide key={service.id + '-media'} className="relative">
               {service.beforeAfter ? (
-                <div className="p-3 pb-0 sm:p-4 sm:pb-0">
-                  <BeforeAfter
-                    before={service.beforeAfter.before}
-                    after={service.beforeAfter.after}
-                    label={service.name}
-                    priority={index === 0}
-                  />
-                </div>
+                <BeforeAfter
+                  before={service.beforeAfter.before}
+                  after={service.beforeAfter.after}
+                  label={service.name}
+                  priority={service.id === 'whitening'}
+                />
               ) : (
-                <div className="relative aspect-[5/3] overflow-hidden">
+                <div className="relative aspect-[5/3] overflow-hidden rounded-2xl">
                   <Image
                     src={service.image}
                     alt={service.name}
                     fill
-                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover"
                   />
                 </div>
               )}
-              <div className="p-6 sm:p-7">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
-                    <Icon name={service.icon} className="size-5" />
-                  </span>
-                  <div>
-                    <h3 className="font-serif text-2xl font-semibold text-primary">{service.name}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{service.description}</p>
-                  </div>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {service.benefits.map((benefit) => (
-                    <span key={benefit} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                      {benefit}
-                    </span>
-                  ))}
-                </div>
+            </AnimatedSlide>
+            <AnimatedSlide key={service.id + '-copy'} className="flex flex-col justify-center p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                {index + 1} / {slides.length}
+              </p>
+              <div className="mt-4 flex items-center gap-3">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
+                  <Icon name={service.icon} className="size-5" />
+                </span>
+                <h3 className="font-serif text-2xl font-semibold text-primary sm:text-3xl">{service.name}</h3>
               </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
-
-      <div className="mt-12">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-primary">Explore treatments</p>
-          <div role="tablist" aria-label="Popular treatments" className="flex flex-wrap gap-2">
-            {exploreTabs.map((service) => {
-              const isActive = activeTab === service.id
-              return (
-                <button
-                  key={service.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(service.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-muted text-muted-foreground hover:text-primary'
-                  }`}
-                >
-                  {service.name}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <Reveal key={activeService.id} className="mt-5">
-          <article
-            role="tabpanel"
-            className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[1.05fr_0.95fr]"
-          >
-            <div className="p-3 md:p-4">
-              {activeService.beforeAfter ? (
-                <BeforeAfter
-                  before={activeService.beforeAfter.before}
-                  after={activeService.beforeAfter.after}
-                  label={activeService.name}
-                />
-              ) : (
-                <div className="relative aspect-[5/3] overflow-hidden rounded-2xl md:aspect-auto md:min-h-[280px]">
-                  <Image
-                    src={activeService.image}
-                    alt={activeService.name}
-                    fill
-                    sizes="(min-width: 768px) 45vw, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col justify-center p-6 pt-2 sm:p-8 md:pt-8">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
-                <Icon name={activeService.icon} className="size-5" />
-              </span>
-              <h3 className="mt-5 font-serif text-2xl font-semibold text-primary sm:text-3xl">{activeService.name}</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{activeService.description}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {activeService.benefits.map((benefit) => (
+              <p className="mt-4 text-sm leading-6 text-muted-foreground">{service.description}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {service.benefits.map((benefit) => (
                   <span key={benefit} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                     {benefit}
                   </span>
                 ))}
               </div>
-              <Link href="/contact#appointment" className="mt-7">
-                <Button className="rounded-full">
-                  Book this treatment <CircleArrowRight data-icon="inline-end" />
-                </Button>
-              </Link>
-            </div>
-          </article>
-        </Reveal>
-      </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Previous treatment"
+                  onClick={() => go(-1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next treatment"
+                  onClick={() => go(1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+                <Link href="/contact#appointment" className="sm:ml-auto">
+                  <Button className="rounded-full">
+                    Book this treatment <CircleArrowRight data-icon="inline-end" />
+                  </Button>
+                </Link>
+              </div>
+            </AnimatedSlide>
+          </div>
+        </article>
+      </Reveal>
     </section>
   )
 }
@@ -1293,56 +1307,75 @@ export function MissionSection() {
   )
 }
 
-/** Team section — stateless, so server and client always render identical HTML.
- *  Each photo is looked up by the person's `id` in TEAM_PHOTOS (see top of file).
- *  The Users-icon placeholder only appears if someone has no photo listed. */
+/** Team section — one person at a time as a slideshow to keep the page uncrowded. */
 export function TeamSection() {
+  const { index, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 6000)
+  const member = TEAM_MEMBERS[index] ?? TEAM_MEMBERS[0]
+  const imgSrc = TEAM_PHOTOS[member.id] ?? null
+
   return (
     <section className="bg-muted/60">
-      <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
         <SectionHeading
           centered
           eyebrow="Our dental team"
           title="People who care about your smile"
-          body="Meet the team behind Solace Dentalcare."
+          body="The team slideshow rotates automatically — hover to pause, or use the arrows."
         />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {TEAM_MEMBERS.map((member, index) => {
-            const imgSrc = TEAM_PHOTOS[member.id] ?? null
-
-            return (
-              <Reveal key={member.id} delay={index * 90}>
-                <article className="group h-full overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-primary/5">
-                    {imgSrc ? (
-                      <Image
-                        src={imgSrc}
-                        alt={member.name}
-                        width={600}
-                        height={750}
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center bg-muted/30">
-                        <Users className="size-16 text-primary/20" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/0 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
-                      <h3 className="font-serif text-xl font-semibold text-primary-foreground">{member.name}</h3>
-                      <p className="mt-1 text-sm font-semibold text-secondary">{member.role}</p>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground">{member.qualifications}</p>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{member.bio}</p>
-                  </div>
-                </article>
-              </Reveal>
-            )
-          })}
-        </div>
+        <Reveal className="mt-10">
+          <article
+            className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[0.9fr_1.1fr]"
+            onMouseEnter={pause}
+            onMouseLeave={resume}
+            onFocusCapture={pause}
+            onBlurCapture={resume}
+          >
+            <div className="relative aspect-[4/5] overflow-hidden bg-primary/5 md:aspect-auto md:min-h-[420px]">
+              {imgSrc ? (
+                <AnimatedSlide key={member.id} className="absolute inset-0">
+                  <Image
+                    src={imgSrc}
+                    alt={member.name}
+                    fill
+                    sizes="(min-width: 768px) 40vw, 100vw"
+                    className="object-cover"
+                  />
+                </AnimatedSlide>
+              ) : (
+                <div className="flex size-full items-center justify-center">
+                  <Users className="size-16 text-primary/20" />
+                </div>
+              )}
+            </div>
+            <AnimatedSlide key={`${member.id}-copy`} className="flex flex-col justify-center p-6 sm:p-10">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                {index + 1} / {TEAM_MEMBERS.length}
+              </p>
+              <h3 className="mt-4 font-serif text-3xl font-semibold text-primary">{member.name}</h3>
+              <p className="mt-2 text-sm font-semibold text-secondary">{member.role}</p>
+              <p className="mt-2 text-xs font-medium tracking-wide text-muted-foreground">{member.qualifications}</p>
+              <p className="mt-5 text-sm leading-7 text-muted-foreground">{member.bio}</p>
+              <div className="mt-8 flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Previous team member"
+                  onClick={() => go(-1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next team member"
+                  onClick={() => go(1)}
+                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+              </div>
+            </AnimatedSlide>
+          </article>
+        </Reveal>
       </div>
     </section>
   )
@@ -1935,9 +1968,6 @@ export function HomePage() {
         <PopularServices />
         <TrustSection />
         <TestimonialsSection />
-        <TimelineSection />
-        <ValuesSection />
-        <MissionSection />
         <TeamSection />
         <FAQSection compact />
         <AppointmentSection />
