@@ -277,6 +277,12 @@ export const SERVICE_ITEM_GALLERIES: Record<
   string,
   { src: string; alt: string }[]
 > = {
+  Sealants: [
+    {
+      src: '/pix/Dental-Sealants.webp',
+      alt: 'Dental sealants step-by-step protection against cavities',
+    },
+  ],
   Crowns: [
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
     { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },

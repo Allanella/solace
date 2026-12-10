@@ -51,6 +51,15 @@ import { Button } from '@/components/ui/button'
 /*  Helpers                                                                */
 /* ---------------------------------------------------------------------- */
 
+/** Facebook "f" mark — lucide-react no longer ships a Facebook icon. */
+function Facebook({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z" />
+    </svg>
+  )
+}
+
 function whatsappLink(message?: string) {
   const number = CLINIC_CONFIG.contact.whatsapp?.replace(/\D/g, '')
   if (!number) return '#'
@@ -263,19 +272,21 @@ function AnimatedSlide({
 function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-3" aria-label="Solace Dentalcare home">
-      <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary p-1.5 shadow-md transition-transform duration-300 group-hover:-rotate-6 sm:size-16">
+      <span className="flex h-14 w-[78px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#175229] shadow-md transition-transform duration-300 group-hover:scale-[1.03] sm:h-[68px] sm:w-[94px]">
         <Image
           src="/pix/solaceLogo.PNG"
-          alt="Solace Dentalcare logo"
-          width={64}
-          height={64}
+          alt="Solace Dentalcare Clinic logo"
+          width={188}
+          height={136}
           priority
           className="size-full object-contain"
         />
       </span>
-      <span className="leading-none">
-        <span className="block font-serif text-xl font-bold tracking-tight text-primary sm:text-2xl">solace</span>
-        <span className="mt-1 block text-[11px] font-medium tracking-[0.2em] text-muted-foreground sm:text-xs">dentalcare</span>
+      <span className="hidden leading-none sm:block">
+        <span className="block font-serif text-xl font-bold tracking-tight text-primary sm:text-2xl">Solace</span>
+        <span className="mt-1 block text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+          Dentalcare
+        </span>
       </span>
     </Link>
   )
@@ -521,110 +532,152 @@ function SectionHeading({
   )
 }
 
+const HERO_SLIDES = [
+  {
+    src: PIX.hero,
+    eyebrow: `Trusted Family Dental Care Since ${CLINIC_CONFIG.established}`,
+    title: 'Restoring Your Beautiful Smile',
+    body: 'Experience gentle, affordable, modern dental care at Solace Dentalcare — from routine checkups to restorative and cosmetic dentistry.',
+    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    secondaryCta: { label: 'See Services', href: '#services' },
+  },
+  {
+    src: PIX.reception,
+    eyebrow: 'A Warm Welcome in Najeera II',
+    title: 'Comfort From the Moment You Arrive',
+    body: 'Step into a calm, welcoming clinic where our reception and clinical team guide every visit with patience and care.',
+    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    secondaryCta: { label: 'See Services', href: '#services' },
+  },
+  {
+    src: PIX.surgeryRoom,
+    eyebrow: 'Modern Dental Equipment',
+    title: 'Gentle Care in a Calm Surgery Space',
+    body: 'Clean, well-equipped treatment rooms designed to keep every checkup, cleaning, and procedure relaxed and stress-free.',
+    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    secondaryCta: { label: 'See Services', href: '#services' },
+  },
+  {
+    src: PIX.aboutPrimary,
+    eyebrow: 'Children, Teens & Adults',
+    title: 'Dental Care for the Whole Family',
+    body: 'Preventive, restorative, and cosmetic dentistry tailored for kids, teens, and adults so everyone smiles with confidence.',
+    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    secondaryCta: { label: 'Learn More', href: '/about' },
+  },
+  {
+    src: PIX.aboutSecondary,
+    eyebrow: 'Your Smile, Our Priority',
+    title: 'Experienced Hands, Honest Care',
+    body: 'Clear explanations, fair pricing, and compassionate professionals dedicated to long-lasting oral health.',
+    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    secondaryCta: { label: 'See Services', href: '#services' },
+  },
+]
+
 export function HeroSection() {
-  const currentYear = new Date().getFullYear()
-  const establishedYear = Number(CLINIC_CONFIG.established)
-  const yearsOfCare =
-    Number.isFinite(establishedYear) && establishedYear > 1900 && establishedYear <= currentYear
-      ? currentYear - establishedYear
-      : null
-  const { average, count, hasReviews } = reviewSummary()
-  const googleHref = googleBusinessHref()
+  const { index, setIndex, go, pause, resume } = useAutoSlide(HERO_SLIDES.length, 5500)
+  const slide = HERO_SLIDES[index] ?? HERO_SLIDES[0]
 
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(135deg,#eaf7fb_0%,#f7fbe9_55%,#ffffff_100%)]">
-      <div className="pointer-events-none absolute -left-24 top-10 hidden size-72 rounded-full border border-secondary/20 lg:block" />
-      <div className="pointer-events-none absolute right-10 top-1/3 hidden size-40 animate-pulse rounded-full bg-accent/15 blur-2xl lg:block" />
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-16 pb-20 sm:pt-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-8 lg:pt-24 lg:pb-28">
-        <div className="animate-fade-in-up">
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-secondary/30 bg-background/70 px-4 py-2 text-xs font-semibold text-primary shadow-sm">
-              <GoldFlourish className="size-3.5 text-accent" /> Trusted family dental care since {CLINIC_CONFIG.established}
+    <section
+      className="relative overflow-hidden bg-[linear-gradient(135deg,#eaf7fb_0%,#f7fbe9_55%,#ffffff_100%)]"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocusCapture={pause}
+      onBlurCapture={resume}
+    >
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-20">
+        {/* Left side: Words */}
+        <div className="flex flex-col justify-center">
+          <AnimatedSlide key={slide.src + '-copy'}>
+            <span className="inline-flex items-center rounded-full border border-secondary/30 bg-background px-4 py-1.5 text-xs font-bold tracking-wide text-primary shadow-sm sm:text-sm">
+              {slide.eyebrow}
+            </span>
+            <h1 className="mt-5 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-primary sm:text-5xl lg:text-6xl">
+              {slide.title}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              {slide.body}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={slide.primaryCta.href}>
+                <Button size="lg" className="rounded-full px-7 shadow-md">
+                  {slide.primaryCta.label}
+                </Button>
+              </Link>
+              <Link href={slide.secondaryCta.href}>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full border-primary/25 bg-background px-7 text-primary hover:bg-primary hover:text-primary-foreground"
+                >
+                  {slide.secondaryCta.label}
+                </Button>
+              </Link>
             </div>
-            <a
-              href={googleHref}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-background/70 px-3 py-2 text-xs font-bold text-primary shadow-sm transition-colors hover:border-accent"
-            >
-              <Star className="size-3.5 fill-accent text-accent" />
-              {average.toFixed(1)}
-              {hasReviews && <span className="font-medium text-muted-foreground">· {count} Google reviews</span>}
-            </a>
-          </div>
-          <h1 className="max-w-3xl font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-primary sm:text-6xl lg:text-7xl">
-            Restoring your{' '}
-            <span className="relative inline-block text-secondary">
-              beautiful
-              <svg viewBox="0 0 200 12" className="absolute -bottom-2 left-0 w-full text-accent" fill="none" aria-hidden="true">
-                <path d="M2 8c40-8 156-8 196 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </span>{' '}
-            smile
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">{CLINIC_CONFIG.description}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/contact#appointment">
-              <Button size="lg" className="group rounded-full px-6">
-                Book an appointment <CircleArrowRight data-icon="inline-end" className="transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Button>
-            </Link>
-            <Link href="/services">
-              <Button
-                size="lg"
-                variant="outline"
-                className="rounded-full border-primary/20 bg-background/70 px-6 text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          </AnimatedSlide>
+
+          <div className="mt-10 flex items-center gap-4">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
+              {HERO_SLIDES.map((item, i) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  aria-label={`Show slide ${i + 1}: ${item.title}`}
+                  aria-selected={i === index}
+                  onClick={() => setIndex(i)}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    i === index ? 'w-8 bg-primary' : 'w-2.5 bg-primary/25 hover:bg-primary/50'
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous slide"
+                onClick={() => go(-1)}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
               >
-                Explore our services
-              </Button>
-            </Link>
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                onClick={() => go(1)}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </div>
           </div>
-          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-primary">
-            {['Children & adults', 'Gentle approach', 'Modern dentistry'].map((item) => (
-              <span key={item} className="flex items-center gap-2">
-                <Check className="size-4 text-secondary" />
-                {item}
-              </span>
+        </div>
+
+        {/* Right side: Image */}
+        <div className="relative">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-4 border-background bg-muted shadow-2xl sm:aspect-[5/4]">
+            {HERO_SLIDES.map((item, i) => (
+              <div
+                key={item.src}
+                aria-hidden={i !== index}
+                className={`absolute inset-0 transition-all duration-700 ease-out ${
+                  i === index ? 'scale-100 opacity-100' : 'pointer-events-none scale-105 opacity-0'
+                }`}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover object-center"
+                />
+              </div>
             ))}
           </div>
         </div>
-        <div className="relative animate-slide-in-right">
-          <div className="absolute -right-5 -top-5 size-28 rounded-full border border-accent/30" />
-          <div className="absolute -bottom-6 -left-6 size-20 rounded-2xl bg-secondary/20" />
-          <div className="group relative overflow-hidden rounded-[2rem] rounded-bl-[5rem] border-8 border-background shadow-2xl transition-transform duration-500 hover:-translate-y-1">
-            <Image
-              src={PIX.hero}
-              alt="Dentist consulting with a patient at Solace Dentalcare"
-              width={900}
-              height={620}
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[1.25] object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between rounded-2xl bg-background/90 p-4 shadow-lg backdrop-blur-sm">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-secondary/20 text-secondary">
-                  <Heart className="size-5 fill-current" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-primary">Care that feels personal</p>
-                  <p className="text-xs text-muted-foreground">Every visit, every smile</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 text-sm font-bold text-primary">
-                <Star className="size-4 fill-accent text-accent" /> {average.toFixed(1)}
-              </div>
-            </div>
-            {yearsOfCare !== null && yearsOfCare > 0 && (
-              <div className="absolute -left-4 top-6 flex size-20 -rotate-6 flex-col items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-xl transition-transform duration-300 group-hover:rotate-0">
-                <span className="font-serif text-2xl font-bold leading-none">{yearsOfCare}+</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wide">Years</span>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
-      <SmileDivider />
     </section>
   )
 }
@@ -863,6 +916,7 @@ function BeforeAfter({
 
 const SERVICE_ITEM_BLURBS: Record<string, string> = {
   Crowns: 'Restore strength and shape with natural-looking crowns.',
+  Sealants: 'A thin protective coating painted on back teeth to block food, bacteria, and cavities.',
   'Dental Crowns': 'Restore strength and shape with natural-looking crowns.',
   Bridges: 'Replace missing teeth with a secure dental bridge.',
   'Dental Bridges': 'Replace missing teeth with a secure dental bridge.',
@@ -871,205 +925,309 @@ const SERVICE_ITEM_BLURBS: Record<string, string> = {
   Braces: 'Straighten your smile with metal or ceramic braces.',
 }
 
-function ServiceItemGallery({ item }: { item: string }) {
-  const gallery = SERVICE_ITEM_GALLERIES[item]
-  if (!gallery?.length) return null
-  const multi = gallery.length > 1
-
-  return (
-    <div className={`mt-5 grid gap-3 ${multi ? 'sm:grid-cols-3' : 'max-w-md'}`}>
-      {gallery.map((photo) => (
-        <div
-          key={photo.src}
-          className={`relative overflow-hidden rounded-2xl border border-border/60 bg-muted ${
-            multi ? 'aspect-[4/3]' : 'aspect-[4/3]'
-          }`}
-        >
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            sizes={multi ? '(min-width: 640px) 30vw, 90vw' : '(min-width: 768px) 40vw, 90vw'}
-            className="object-cover"
-          />
-        </div>
-      ))}
-    </div>
-  )
+type ServiceSlideCard = {
+  id: string
+  category: 'preventive' | 'restorative' | 'cosmetic'
+  categoryLabel: string
+  title: string
+  description: string
+  image: string
+  imageAlt: string
+  contain?: boolean
 }
 
-function ServiceSlideshow({ items }: { items: string[] }) {
-  const slides = items.filter((item) => SERVICE_ITEM_GALLERIES[item]?.length)
-  const { index, go, pause, resume } = useAutoSlide(slides.length, 5000)
+/** Ordered strictly Preventive → Restorative → Cosmetic, modeled on the reference carousel. */
+const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
+  // Preventive Care
+  {
+    id: 'regular-checkups',
+    category: 'preventive',
+    categoryLabel: 'Preventive Care',
+    title: 'Regular Checkups',
+    description: 'Comprehensive oral examinations to detect concerns early and keep your family smiling with confidence.',
+    image: '/pix/checkup.webp',
+    imageAlt: 'Routine dental checkup at Solace Dentalcare',
+  },
+  {
+    id: 'professional-cleaning',
+    category: 'preventive',
+    categoryLabel: 'Preventive Care',
+    title: 'Professional Cleaning',
+    description: 'Gentle scaling and polishing to remove plaque, tartar, and stains for healthier gums and fresher breath.',
+    image: '/pix/set-b-after.webp',
+    imageAlt: 'Professional teeth cleaning and scaling results',
+  },
+  {
+    id: 'dental-sealants',
+    category: 'preventive',
+    categoryLabel: 'Preventive Care',
+    title: 'Dental Sealants',
+    description: 'A quick, painless protective coating painted over back teeth grooves to shield against cavities.',
+    image: '/pix/Dental-Sealants.webp',
+    imageAlt: 'Dental sealants step-by-step protection against cavities',
+    contain: true,
+  },
+  // Restorative Services
+  {
+    id: 'dental-crowns',
+    category: 'restorative',
+    categoryLabel: 'Restorative Services',
+    title: 'Dental Crowns',
+    description: 'Strong, natural-looking crowns that restore damaged or weakened teeth for lasting protection.',
+    image: '/pix/crown3.webp',
+    imageAlt: 'Dental crowns before and after restoration',
+  },
+  {
+    id: 'dental-bridges',
+    category: 'restorative',
+    categoryLabel: 'Restorative Services',
+    title: 'Dental Bridges',
+    description: 'Durable dental bridges that replace missing teeth and restore natural chewing comfort and appearance.',
+    image: '/pix/dental-bridge.webp',
+    imageAlt: 'Dental bridge restoring a missing tooth',
+  },
+  {
+    id: 'root-canal',
+    category: 'restorative',
+    categoryLabel: 'Restorative Services',
+    title: 'Root Canal Treatments',
+    description: 'Gentle, pain-relieving root canal therapy to clear infection and save your natural tooth.',
+    image: '/pix/root-canal.webp',
+    imageAlt: 'Root canal treatment on a molar',
+  },
+  {
+    id: 'dental-implants',
+    category: 'restorative',
+    categoryLabel: 'Restorative Services',
+    title: 'Dental Implants',
+    description: 'Long-lasting, natural-looking tooth replacements anchored securely from root to crown.',
+    image: '/pix/dental-implant.webp',
+    imageAlt: 'Dental implant tooth replacement',
+  },
+  // Cosmetic Dentistry
+  {
+    id: 'teeth-whitening',
+    category: 'cosmetic',
+    categoryLabel: 'Cosmetic Dentistry',
+    title: 'Teeth Whitening',
+    description: 'Safe, professional whitening treatments for a noticeably brighter, more confident smile.',
+    image: '/pix/set-a-after.webp',
+    imageAlt: 'Professional teeth whitening results at Solace Dentalcare',
+  },
+  {
+    id: 'braces-aligners',
+    category: 'cosmetic',
+    categoryLabel: 'Cosmetic Dentistry',
+    title: 'Braces & Clear Aligners',
+    description: 'Modern orthodontic care with metal, ceramic, or clear aligners to straighten your smile.',
+    image: '/pix/braces.webp',
+    imageAlt: 'Metal braces and invisible aligners options',
+  },
+  {
+    id: 'smile-makeover',
+    category: 'cosmetic',
+    categoryLabel: 'Cosmetic Dentistry',
+    title: 'Smile Makeover',
+    description: 'Personalised cosmetic plans combining whitening, bonding, shaping, and restorations for your dream smile.',
+    image: '/pix/whitening-after.webp',
+    imageAlt: 'Smile makeover cosmetic dentistry results',
+  },
+]
 
-  if (slides.length === 0) return null
+export function ServicesSection({ showFullList = false }: { showFullList?: boolean }) {
+  const [category, setCategory] = useState<'all' | 'preventive' | 'restorative' | 'cosmetic'>('all')
+  const [paused, setPaused] = useState(false)
+  const trackRef = useRef<HTMLDivElement>(null)
 
-  const current = slides[Math.min(index, slides.length - 1)]
-  const photos = SERVICE_ITEM_GALLERIES[current] ?? []
-  const photo = photos[0]
+  const cards =
+    category === 'all'
+      ? SERVICE_CAROUSEL_CARDS
+      : SERVICE_CAROUSEL_CARDS.filter((card) => card.category === category)
 
-  return (
-    <div
-      className="mt-8 overflow-hidden rounded-[1.75rem] border border-border bg-muted/40"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocusCapture={pause}
-      onBlurCapture={resume}
-    >
-      <div className="grid md:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[300px]">
-          {photo ? (
-            <AnimatedSlide key={photo.src + current} className="absolute inset-0">
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="(min-width: 768px) 45vw, 100vw"
-                className="object-cover"
-              />
-            </AnimatedSlide>
-          ) : null}
-        </div>
-        <AnimatedSlide key={current} className="flex flex-col justify-center p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-            {index + 1} / {slides.length}
-          </p>
-          <h4 className="mt-3 font-serif text-2xl font-semibold text-primary">{current}</h4>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {SERVICE_ITEM_BLURBS[current] ?? 'Ask our team how this treatment can support your smile.'}
-          </p>
-          <div className="mt-6 flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Previous treatment"
-              onClick={() => go(-1)}
-              className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next treatment"
-              onClick={() => go(1)}
-              className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              <ChevronRight className="size-5" />
-            </button>
-            <Link href="/contact#appointment" className="ml-auto">
-              <Button className="rounded-full">
-                Book this treatment <CircleArrowRight data-icon="inline-end" />
-              </Button>
-            </Link>
-          </div>
-        </AnimatedSlide>
-      </div>
-    </div>
-  )
-}
+  const scrollByCard = (direction: -1 | 1) => {
+    const el = trackRef.current
+    if (!el) return
+    const firstCard = el.querySelector<HTMLElement>('[data-service-card]')
+    const step = (firstCard?.offsetWidth ?? 340) + 20
+    const maxScroll = el.scrollWidth - el.clientWidth
 
-export function ServicesSection() {
-  const [activeTab, setActiveTab] = useState(SERVICES[0].id)
-  const [activeItem, setActiveItem] = useState<string | null>(null)
-  const activeService = SERVICES.find((service) => service.id === activeTab) ?? SERVICES[0]
-
-  const toggleItem = (item: string) => {
-    if (!SERVICE_ITEM_GALLERIES[item]) return
-    setActiveItem((current) => (current === item ? null : item))
+    if (direction === 1 && el.scrollLeft >= maxScroll - 8) {
+      el.scrollTo({ left: 0, behavior: 'smooth' })
+    } else if (direction === -1 && el.scrollLeft <= 8) {
+      el.scrollTo({ left: maxScroll, behavior: 'smooth' })
+    } else {
+      el.scrollBy({ left: direction * step, behavior: 'smooth' })
+    }
   }
 
-  return (
-    <section className="bg-muted/60">
-      <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
-        <SectionHeading
-          centered
-          eyebrow="Our services"
-          title="Comprehensive dental care for every smile"
-          body="Browse Preventive, Restorative, then Cosmetic care — each category’s photo gallery advances on its own."
-        />
+  useEffect(() => {
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: 'smooth' })
+    }
+  }, [category])
 
-        <div className="mt-12 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Service categories">
-          {SERVICES.map((service) => {
-            const isActive = activeTab === service.id
-            return (
+  useEffect(() => {
+    if (paused || cards.length < 2) return
+    const id = window.setInterval(() => {
+      scrollByCard(1)
+    }, 3800)
+    return () => window.clearInterval(id)
+  }, [paused, cards.length])
+
+  const tabs: { id: 'all' | 'preventive' | 'restorative' | 'cosmetic'; label: string }[] = [
+    { id: 'all', label: 'All Services' },
+    { id: 'preventive', label: 'Preventive' },
+    { id: 'restorative', label: 'Restorative' },
+    { id: 'cosmetic', label: 'Cosmetic' },
+  ]
+
+  return (
+    <section id="services" className="bg-background py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeading
+            eyebrow="Our Services"
+            title="Comprehensive Dental Care"
+            body="Organised from Preventive to Restorative and Cosmetic dentistry — slides automatically to the right."
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
+            {tabs.map((tab) => {
+              const isActive = category === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCategory(tab.id)}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'bg-muted text-muted-foreground hover:text-primary'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+            <div className="ml-auto flex items-center gap-2 pl-2">
               <button
-                key={service.id}
-                role="tab"
                 type="button"
-                aria-selected={isActive}
-                onClick={() => {
-                  setActiveTab(service.id)
-                  setActiveItem(null)
-                }}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-card text-muted-foreground ring-1 ring-border hover:text-primary'
-                }`}
+                aria-label="Scroll services left"
+                onClick={() => scrollByCard(-1)}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
               >
-                {service.name.replace(' Care', '').replace(' Services', '').replace(' Dentistry', '')}
+                <ChevronLeft className="size-5" />
               </button>
+              <button
+                type="button"
+                aria-label="Scroll services right"
+                onClick={() => scrollByCard(1)}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={trackRef}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+          className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {cards.map((card, i) => {
+            const number = String(i + 1).padStart(2, '0')
+            return (
+              <article
+                key={card.id}
+                data-service-card
+                className="group w-[82vw] max-w-[360px] shrink-0 snap-start sm:w-[340px] lg:w-[360px]"
+              >
+                <Link href="/contact#appointment" className="block h-full">
+                  <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
+                    >
+                      {number}
+                    </span>
+                    <div className="relative flex items-start justify-between gap-4">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-secondary">
+                          {card.categoryLabel}
+                        </span>
+                        <h3 className="mt-1 font-serif text-xl font-semibold text-primary">
+                          {card.title}
+                        </h3>
+                      </div>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
+                        <ChevronRight className="size-4" />
+                      </span>
+                    </div>
+                    <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
+                      card.contain ? 'bg-white p-1.5' : 'bg-muted'
+                    }`}
+                  >
+                    <Image
+                      src={card.image}
+                      alt={card.imageAlt}
+                      fill
+                      sizes="(min-width: 1024px) 360px, 85vw"
+                      className={
+                        card.contain
+                          ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
+                          : 'object-cover transition-transform duration-500 group-hover:scale-105'
+                      }
+                    />
+                  </div>
+                </Link>
+              </article>
             )
           })}
         </div>
 
-        <Reveal key={activeService.id} className="mt-8">
-          <article
-            id={activeService.id}
-            role="tabpanel"
-            className="rounded-[2rem] border border-border bg-card p-7 shadow-sm sm:p-9"
-          >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-              <div className="max-w-2xl">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
-                  <Icon name={activeService.icon} className="size-5" />
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <Link href={showFullList ? '/contact#appointment' : '/services'}>
+            <Button size="lg" className="rounded-full px-7">
+              {showFullList ? 'Book an Appointment' : 'Explore Services'}
+              <CircleArrowRight data-icon="inline-end" />
+            </Button>
+          </Link>
+          <p className="text-xs font-medium text-muted-foreground">
+            Preventive · Restorative · Cosmetic — hover to pause
+          </p>
+        </div>
+
+        {showFullList && (
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {SERVICES.map((service) => (
+              <div key={service.id} className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
+                  <Icon name={service.icon} className="size-5" />
                 </span>
-                <h3 className="mt-5 font-serif text-2xl font-semibold text-primary sm:text-3xl">{activeService.name}</h3>
-                <p className="mt-3 leading-7 text-muted-foreground">{activeService.description}</p>
+                <h3 className="mt-4 font-serif text-xl font-semibold text-primary">{service.name}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{service.description}</p>
+                <ul className="mt-5 grid gap-2.5 text-sm text-muted-foreground">
+                  {service.items.map((item) => (
+                    <li key={item} className="flex items-center gap-2">
+                      <Check className="size-4 shrink-0 text-secondary" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <Link href="/contact#appointment" className="shrink-0">
-                <Button className="rounded-full">
-                  Book a visit <CircleArrowRight data-icon="inline-end" />
-                </Button>
-              </Link>
-            </div>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {activeService.items.map((item) => {
-                const hasGallery = Boolean(SERVICE_ITEM_GALLERIES[item])
-                const isOpen = activeItem === item
-                return (
-                  <li key={item} className="text-sm text-muted-foreground">
-                    {hasGallery ? (
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(item)}
-                        aria-expanded={isOpen}
-                        className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors ${
-                          isOpen ? 'bg-muted text-primary' : 'hover:bg-muted/70 hover:text-primary'
-                        }`}
-                      >
-                        <Check className="size-4 shrink-0 text-secondary" />
-                        <span className="font-semibold underline decoration-secondary/40 underline-offset-4">{item}</span>
-                        <ChevronDown className={`ml-auto size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                      </button>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <Check className="size-4 shrink-0 text-secondary" />
-                        {item}
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-            <ServiceSlideshow key={activeService.id} items={activeService.items} />
-            {activeItem && SERVICE_ITEM_GALLERIES[activeItem] && activeService.items.includes(activeItem) ? (
-              <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{activeItem} examples</p>
-                <ServiceItemGallery item={activeItem} />
-              </div>
-            ) : null}
-          </article>
-        </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )
@@ -1307,75 +1465,111 @@ export function MissionSection() {
   )
 }
 
-/** Team section — one person at a time as a slideshow to keep the page uncrowded. */
+/** Team section — smooth horizontal sliding carousel for all screen sizes. */
 export function TeamSection() {
-  const { index, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 6000)
-  const member = TEAM_MEMBERS[index] ?? TEAM_MEMBERS[0]
-  const imgSrc = TEAM_PHOTOS[member.id] ?? null
+  const { index, setIndex, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 4500)
 
   return (
     <section className="bg-muted/60">
       <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
-        <SectionHeading
-          centered
-          eyebrow="Our dental team"
-          title="People who care about your smile"
-          body="The team slideshow rotates automatically — hover to pause, or use the arrows."
-        />
-        <Reveal className="mt-10">
-          <article
-            className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[0.9fr_1.1fr]"
-            onMouseEnter={pause}
-            onMouseLeave={resume}
-            onFocusCapture={pause}
-            onBlurCapture={resume}
-          >
-            <div className="relative aspect-[4/5] overflow-hidden bg-primary/5 md:aspect-auto md:min-h-[420px]">
-              {imgSrc ? (
-                <AnimatedSlide key={member.id} className="absolute inset-0">
-                  <Image
-                    src={imgSrc}
-                    alt={member.name}
-                    fill
-                    sizes="(min-width: 768px) 40vw, 100vw"
-                    className="object-cover"
-                  />
-                </AnimatedSlide>
-              ) : (
-                <div className="flex size-full items-center justify-center">
-                  <Users className="size-16 text-primary/20" />
-                </div>
-              )}
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeading
+            eyebrow="Our dental team"
+            title="People who care about your smile"
+            body="Meet our team — slides automatically, hover to pause or use the arrows."
+          />
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Team members">
+              {TEAM_MEMBERS.map((member, i) => (
+                <button
+                  key={member.id}
+                  type="button"
+                  aria-label={`Show ${member.name}`}
+                  aria-selected={i === index}
+                  onClick={() => setIndex(i)}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    i === index ? 'w-8 bg-primary' : 'w-2.5 bg-primary/25 hover:bg-primary/50'
+                  }`}
+                />
+              ))}
             </div>
-            <AnimatedSlide key={`${member.id}-copy`} className="flex flex-col justify-center p-6 sm:p-10">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-                {index + 1} / {TEAM_MEMBERS.length}
-              </p>
-              <h3 className="mt-4 font-serif text-3xl font-semibold text-primary">{member.name}</h3>
-              <p className="mt-2 text-sm font-semibold text-secondary">{member.role}</p>
-              <p className="mt-2 text-xs font-medium tracking-wide text-muted-foreground">{member.qualifications}</p>
-              <p className="mt-5 text-sm leading-7 text-muted-foreground">{member.bio}</p>
-              <div className="mt-8 flex items-center gap-3">
-                <button
-                  type="button"
-                  aria-label="Previous team member"
-                  onClick={() => go(-1)}
-                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  <ChevronLeft className="size-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next team member"
-                  onClick={() => go(1)}
-                  className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  <ChevronRight className="size-5" />
-                </button>
-              </div>
-            </AnimatedSlide>
-          </article>
-        </Reveal>
+            <button
+              type="button"
+              aria-label="Previous team member"
+              onClick={() => go(-1)}
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next team member"
+              onClick={() => go(1)}
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="mt-10 overflow-hidden rounded-[2rem]"
+          onMouseEnter={pause}
+          onMouseLeave={resume}
+          onFocusCapture={pause}
+          onBlurCapture={resume}
+        >
+          <div
+            className="flex transition-transform duration-700 ease-out"
+            style={{ transform: `translateX(-${index * 100}%)` }}
+          >
+            {TEAM_MEMBERS.map((member, i) => {
+              const imgSrc = TEAM_PHOTOS[member.id] ?? null
+              const number = String(i + 1).padStart(2, '0')
+              return (
+                <div key={member.id} className="w-full shrink-0 px-0.5">
+                  <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[0.95fr_1.05fr]">
+                    <div className="relative aspect-[4/4] bg-primary/5 sm:aspect-[4/3] md:aspect-auto md:min-h-[420px]">
+                      {imgSrc ? (
+                        <Image
+                          src={imgSrc}
+                          alt={member.name}
+                          fill
+                          sizes="(min-width: 768px) 45vw, 100vw"
+                          className="object-cover object-top"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center">
+                          <Users className="size-16 text-primary/20" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="relative flex flex-col justify-center p-6 sm:p-10">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-8 top-4 select-none font-serif text-7xl font-bold leading-none text-primary/[0.06]"
+                      >
+                        {number}
+                      </span>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                        {i + 1} / {TEAM_MEMBERS.length} · {member.role}
+                      </p>
+                      <h3 className="mt-3 font-serif text-3xl font-semibold text-primary">
+                        {member.name}
+                      </h3>
+                      <p className="mt-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                        {member.qualifications}
+                      </p>
+                      <p className="mt-5 text-sm leading-7 text-muted-foreground sm:text-base">
+                        {member.bio}
+                      </p>
+                    </div>
+                  </article>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -1764,10 +1958,11 @@ export function FinalCTA() {
 
 export function SiteFooter() {
   const whatsappHref = whatsappLink()
+  const facebookHref = CLINIC_CONFIG.social.facebook || 'https://www.facebook.com/'
   const followUs = [
     { href: whatsappHref !== '#' ? whatsappHref : '', icon: MessageCircle, label: 'WhatsApp' },
     { href: CLINIC_CONFIG.social.tiktok, icon: Globe, label: 'TikTok' },
-    { href: CLINIC_CONFIG.social.facebook, icon: Globe, label: 'Facebook' },
+    { href: facebookHref, icon: Facebook, label: 'Facebook' },
     { href: CLINIC_CONFIG.social.instagram, icon: Globe, label: 'Instagram' },
   ].filter((item) => item.href)
   const airtelHref = phoneHrefFor(CLINIC_CONFIG.contact.phone)
@@ -1842,6 +2037,15 @@ export function SiteFooter() {
               >
                 <Phone className="size-4 shrink-0 text-secondary" />
                 Office {CLINIC_CONFIG.contact.officeLine}
+              </a>
+              <a
+                href={facebookHref}
+                target="_blank"
+                rel="noreferrer"
+                className="flex gap-2 transition-colors hover:text-primary"
+              >
+                <Facebook className="size-4 shrink-0 text-secondary" />
+                Facebook · Solace Dentalcare
               </a>
               <p className="flex gap-2">
                 <MapPin className="size-4 shrink-0 text-secondary" />
@@ -1961,11 +2165,7 @@ export function HomePage() {
       <SiteHeader />
       <main>
         <HeroSection />
-        <QuickActions />
-        <AboutSection />
-        <ReceptionSection />
         <ServicesSection />
-        <PopularServices />
         <TrustSection />
         <TestimonialsSection />
         <TeamSection />
@@ -2027,7 +2227,7 @@ export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faq
         )}
         {type === 'services' && (
           <>
-            <ServicesSection />
+            <ServicesSection showFullList />
             <PopularServices />
           </>
         )}
@@ -2052,6 +2252,7 @@ export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faq
 }
 
 export function ContactDetails() {
+  const facebookHref = CLINIC_CONFIG.social.facebook || 'https://www.facebook.com/'
   return (
     <div className="grid gap-4 text-sm text-muted-foreground">
       <p className="flex gap-3">
@@ -2066,6 +2267,10 @@ export function ContactDetails() {
         <Mail className="size-5 shrink-0 text-secondary" />
         {CLINIC_CONFIG.contact.email}
       </p>
+      <a href={facebookHref} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-primary">
+        <Facebook className="size-5 shrink-0 text-secondary" />
+        Facebook · Solace Dentalcare
+      </a>
       <a href={googleBusinessHref()} target="_blank" rel="noreferrer" className="flex items-center gap-3 font-semibold text-primary hover:text-accent">
         <Star className="size-5 shrink-0 text-accent" />
         View us on Google Business
