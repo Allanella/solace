@@ -284,14 +284,12 @@ export const SERVICE_ITEM_GALLERIES: Record<
     },
   ],
   Crowns: [
+    { src: '/pix/crowns-merged.webp', alt: 'Dental crown placement and finished restoration' },
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
-    { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
-    { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
   ],
   'Dental Crowns': [
+    { src: '/pix/crowns-merged.webp', alt: 'Dental crown placement and finished restoration' },
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
-    { src: '/pix/crown1.webp', alt: 'Placing a dental crown on a prepared tooth' },
-    { src: '/pix/crown2.webp', alt: 'Finished dental crown in place' },
   ],
   Bridges: [
     {
@@ -320,7 +318,19 @@ export const SERVICE_ITEM_GALLERIES: Record<
   Braces: [
     {
       src: '/pix/braces.webp',
-      alt: 'Metal braces and invisible braces options at Solace Dentalcare',
+      alt: 'Metal and ceramic braces options at Solace Dentalcare',
+    },
+  ],
+  'Clear Aligners': [
+    {
+      src: '/pix/clear-aligners.webp',
+      alt: 'Clear aligners and retainers at Solace Dentalcare',
+    },
+  ],
+  Retainers: [
+    {
+      src: '/pix/clear-aligners.webp',
+      alt: 'Clear aligners and retainers at Solace Dentalcare',
     },
   ],
 }

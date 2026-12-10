@@ -974,8 +974,8 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Restorative Services',
     title: 'Dental Crowns',
     description: 'Strong, natural-looking crowns that restore damaged or weakened teeth for lasting protection.',
-    image: '/pix/crown3.webp',
-    imageAlt: 'Dental crowns before and after restoration',
+    image: '/pix/crowns-merged.webp',
+    imageAlt: 'Dental crown placement and finished restoration side by side',
   },
   {
     id: 'dental-bridges',
@@ -1015,13 +1015,22 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     imageAlt: 'Professional teeth whitening results at Solace Dentalcare',
   },
   {
-    id: 'braces-aligners',
+    id: 'braces',
     category: 'cosmetic',
     categoryLabel: 'Cosmetic Dentistry',
-    title: 'Braces & Clear Aligners',
-    description: 'Modern orthodontic care with metal, ceramic, or clear aligners to straighten your smile.',
+    title: 'Braces',
+    description: 'Modern orthodontic braces to gently align teeth and create a balanced, confident smile.',
     image: '/pix/braces.webp',
-    imageAlt: 'Metal braces and invisible aligners options',
+    imageAlt: 'Dental braces options at Solace Dentalcare',
+  },
+  {
+    id: 'clear-aligners',
+    category: 'cosmetic',
+    categoryLabel: 'Cosmetic Dentistry',
+    title: 'Clear Aligners & Retainers',
+    description: 'Discreet, removable clear aligners and custom retainers to straighten and maintain your smile.',
+    image: '/pix/clear-aligners.webp',
+    imageAlt: 'Clear aligners and retainers at Solace Dentalcare',
   },
   {
     id: 'smile-makeover',
@@ -1034,22 +1043,28 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
   },
 ]
 
-export function ServicesSection({ showFullList = false }: { showFullList?: boolean }) {
-  const [category, setCategory] = useState<'all' | 'preventive' | 'restorative' | 'cosmetic'>('all')
+function CategoryServiceSlideshow({
+  title,
+  description,
+  cards,
+  intervalMs = 3500,
+}: {
+  title: string
+  description: string
+  cards: ServiceSlideCard[]
+  intervalMs?: number
+}) {
   const [paused, setPaused] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
-
-  const cards =
-    category === 'all'
-      ? SERVICE_CAROUSEL_CARDS
-      : SERVICE_CAROUSEL_CARDS.filter((card) => card.category === category)
 
   const scrollByCard = (direction: -1 | 1) => {
     const el = trackRef.current
     if (!el) return
     const firstCard = el.querySelector<HTMLElement>('[data-service-card]')
-    const step = (firstCard?.offsetWidth ?? 340) + 20
+    const step = (firstCard?.offsetWidth ?? 440) + 20
     const maxScroll = el.scrollWidth - el.clientWidth
+
+    if (maxScroll <= 0) return
 
     if (direction === 1 && el.scrollLeft >= maxScroll - 8) {
       el.scrollTo({ left: 0, behavior: 'smooth' })
@@ -1061,139 +1076,145 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
   }
 
   useEffect(() => {
-    if (trackRef.current) {
-      trackRef.current.scrollTo({ left: 0, behavior: 'smooth' })
-    }
-  }, [category])
-
-  useEffect(() => {
     if (paused || cards.length < 2) return
     const id = window.setInterval(() => {
       scrollByCard(1)
-    }, 3200)
+    }, intervalMs)
     return () => window.clearInterval(id)
-  }, [paused, cards.length])
+  }, [paused, cards.length, intervalMs])
 
-  const tabs: { id: 'all' | 'preventive' | 'restorative' | 'cosmetic'; label: string }[] = [
-    { id: 'all', label: 'All Services' },
-    { id: 'preventive', label: 'Preventive' },
-    { id: 'restorative', label: 'Restorative' },
-    { id: 'cosmetic', label: 'Cosmetic' },
+  return (
+    <div className="mt-14 first:mt-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3 className="font-serif text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+            {title}
+          </h3>
+          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={`Scroll ${title} left`}
+            onClick={() => scrollByCard(-1)}
+            className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Scroll ${title} right`}
+            onClick={() => scrollByCard(1)}
+            className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+        className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {cards.map((card, i) => {
+          const number = String(i + 1).padStart(2, '0')
+          return (
+            <article
+              key={card.id}
+              data-service-card
+              className="group w-[84vw] max-w-[460px] shrink-0 snap-start sm:w-[420px] lg:w-[460px]"
+            >
+              <Link href="/contact#appointment" className="block h-full">
+                <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
+                  >
+                    {number}
+                  </span>
+                  <div className="relative flex items-start justify-between gap-4">
+                    <h4 className="font-serif text-xl font-semibold text-primary">
+                      {card.title}
+                    </h4>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
+                      <ChevronRight className="size-4" />
+                    </span>
+                  </div>
+                  <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                    {card.description}
+                  </p>
+                </div>
+
+                <div
+                  className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
+                    card.contain ? 'bg-white p-1.5' : 'bg-muted'
+                  }`}
+                >
+                  <Image
+                    src={card.image}
+                    alt={card.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 460px, 85vw"
+                    className={
+                      card.contain
+                        ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
+                        : 'object-cover transition-transform duration-500 group-hover:scale-105'
+                    }
+                  />
+                </div>
+              </Link>
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function ServicesSection({ showFullList = false }: { showFullList?: boolean }) {
+  const groups: { id: 'preventive' | 'restorative' | 'cosmetic'; title: string; description: string; intervalMs: number }[] = [
+    {
+      id: 'preventive',
+      title: 'Preventive Care',
+      description: 'Keep your smile healthy with regular checkups, cleanings, and protective sealants.',
+      intervalMs: 3400,
+    },
+    {
+      id: 'restorative',
+      title: 'Restorative Services',
+      description: 'Restore damaged or missing teeth with crowns, bridges, root canals, and implants.',
+      intervalMs: 3800,
+    },
+    {
+      id: 'cosmetic',
+      title: 'Cosmetic Dentistry',
+      description: 'Brighten and align your smile with whitening, braces, clear aligners, and smile makeovers.',
+      intervalMs: 4200,
+    },
   ]
 
   return (
     <section id="services" className="bg-background py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <SectionHeading
-            eyebrow="Our Services"
-            title="Comprehensive Dental Care"
-            body="Organised from Preventive to Restorative and Cosmetic dentistry — slides automatically to the right."
+        <SectionHeading
+          eyebrow="Our Services"
+          title="Comprehensive Dental Care"
+          body="Organised into Preventive, Restorative, and Cosmetic care — each category slides automatically to the right."
+        />
+
+        {groups.map((group) => (
+          <CategoryServiceSlideshow
+            key={group.id}
+            title={group.title}
+            description={group.description}
+            cards={SERVICE_CAROUSEL_CARDS.filter((card) => card.category === group.id)}
+            intervalMs={group.intervalMs}
           />
-
-          <div className="flex flex-wrap items-center gap-2">
-            {tabs.map((tab) => {
-              const isActive = category === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setCategory(tab.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-muted text-muted-foreground hover:text-primary'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-            <div className="ml-auto flex items-center gap-2 pl-2">
-              <button
-                type="button"
-                aria-label="Scroll services left"
-                onClick={() => scrollByCard(-1)}
-                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                <ChevronLeft className="size-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Scroll services right"
-                onClick={() => scrollByCard(1)}
-                className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                <ChevronRight className="size-5" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          ref={trackRef}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={() => setPaused(true)}
-          onTouchEnd={() => setPaused(false)}
-          className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {cards.map((card, i) => {
-            const number = String(i + 1).padStart(2, '0')
-            return (
-              <article
-                key={card.id}
-                data-service-card
-                className="group w-[82vw] max-w-[360px] shrink-0 snap-start sm:w-[340px] lg:w-[360px]"
-              >
-                <Link href="/contact#appointment" className="block h-full">
-                  <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
-                    >
-                      {number}
-                    </span>
-                    <div className="relative flex items-start justify-between gap-4">
-                      <div>
-                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-secondary">
-                          {card.categoryLabel}
-                        </span>
-                        <h3 className="mt-1 font-serif text-xl font-semibold text-primary">
-                          {card.title}
-                        </h3>
-                      </div>
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
-                        <ChevronRight className="size-4" />
-                      </span>
-                    </div>
-                    <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
-                      {card.description}
-                    </p>
-                  </div>
-
-                  <div
-                    className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
-                      card.contain ? 'bg-white p-1.5' : 'bg-muted'
-                    }`}
-                  >
-                    <Image
-                      src={card.image}
-                      alt={card.imageAlt}
-                      fill
-                      sizes="(min-width: 1024px) 360px, 85vw"
-                      className={
-                        card.contain
-                          ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
-                          : 'object-cover transition-transform duration-500 group-hover:scale-105'
-                      }
-                    />
-                  </div>
-                </Link>
-              </article>
-            )
-          })}
-        </div>
+        ))}
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
           <Link href={showFullList ? '/contact#appointment' : '/services'}>
@@ -1465,9 +1486,24 @@ export function MissionSection() {
   )
 }
 
-/** Team section — smooth horizontal sliding carousel for all screen sizes. */
+/** Team section — smooth horizontal sliding carousel keeping full uncropped staff photos + group photo. */
 export function TeamSection() {
-  const { index, setIndex, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 3800)
+  const teamSlides = [
+    {
+      id: 'solace-team',
+      name: 'The Solace Dentalcare Team',
+      role: 'Clinical & Patient Care Team',
+      qualifications: 'Najeera II Clinic · Kampala',
+      bio: 'Our dedicated clinicians and dental nurses work together to make every visit gentle, welcoming, and stress-free.',
+      photo: '/pix/team.webp',
+    },
+    ...TEAM_MEMBERS.map((member) => ({
+      ...member,
+      photo: TEAM_PHOTOS[member.id] ?? null,
+    })),
+  ]
+
+  const { index, setIndex, go, pause, resume } = useAutoSlide(teamSlides.length, 3800)
 
   return (
     <section className="bg-muted/60">
@@ -1480,7 +1516,7 @@ export function TeamSection() {
           />
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2" role="tablist" aria-label="Team members">
-              {TEAM_MEMBERS.map((member, i) => (
+              {teamSlides.map((member, i) => (
                 <button
                   key={member.id}
                   type="button"
@@ -1523,20 +1559,19 @@ export function TeamSection() {
             className="flex transition-transform duration-700 ease-out"
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            {TEAM_MEMBERS.map((member, i) => {
-              const imgSrc = TEAM_PHOTOS[member.id] ?? null
+            {teamSlides.map((member, i) => {
               const number = String(i + 1).padStart(2, '0')
               return (
                 <div key={member.id} className="w-full shrink-0 px-0.5">
-                  <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[0.95fr_1.05fr]">
-                    <div className="relative aspect-[4/4] bg-primary/5 sm:aspect-[4/3] md:aspect-auto md:min-h-[420px]">
-                      {imgSrc ? (
+                  <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[1.05fr_0.95fr]">
+                    <div className="relative h-[360px] bg-muted/40 sm:h-[440px] lg:h-[480px]">
+                      {member.photo ? (
                         <Image
-                          src={imgSrc}
+                          src={member.photo}
                           alt={member.name}
                           fill
-                          sizes="(min-width: 768px) 45vw, 100vw"
-                          className="object-cover object-top"
+                          sizes="(min-width: 768px) 50vw, 100vw"
+                          className="object-contain p-2"
                         />
                       ) : (
                         <div className="flex size-full items-center justify-center">
@@ -1552,7 +1587,7 @@ export function TeamSection() {
                         {number}
                       </span>
                       <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-                        {i + 1} / {TEAM_MEMBERS.length} · {member.role}
+                        {i + 1} / {teamSlides.length} · {member.role}
                       </p>
                       <h3 className="mt-3 font-serif text-3xl font-semibold text-primary">
                         {member.name}
