@@ -954,8 +954,8 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Preventive Care',
     title: 'Professional Cleaning',
     description: 'Gentle scaling and polishing to remove plaque, tartar, and stains for healthier gums and fresher breath.',
-    image: '/pix/set-b-after.webp',
-    imageAlt: 'Professional teeth cleaning and scaling results',
+    image: '/pix/cleaning-contrast.webp',
+    imageAlt: 'Professional teeth cleaning before and after scaling results',
   },
   {
     id: 'dental-sealants',
@@ -1030,7 +1030,7 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     title: 'Teeth Whitening',
     description: 'Safe, professional whitening treatments for a noticeably brighter, more confident smile.',
     image: '/pix/whitening-contrast.webp',
-    imageAlt: 'Teeth whitening before and after contrast at Solace Dentalcare',
+    imageAlt: 'Teeth whitening before and after results at Solace Dentalcare',
   },
   {
     id: 'braces',
