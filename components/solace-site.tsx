@@ -1063,34 +1063,43 @@ function CategoryServiceSlideshow({
   cards: ServiceSlideCard[]
   intervalMs?: number
 }) {
+  const count = cards.length
+  // Three copies of the cards so the slider can glide forward or backward without running out.
+  // `pos` is the absolute card position; the middle copy (starting at `count`) is the "home" range.
+  const loopCards = [...cards, ...cards, ...cards]
+  const [pos, setPos] = useState(count)
+  const [animate, setAnimate] = useState(true)
   const [paused, setPaused] = useState(false)
-  const trackRef = useRef<HTMLDivElement>(null)
+  const index = ((pos % count) + count) % count
 
-  const scrollByCard = (direction: -1 | 1) => {
-    const el = trackRef.current
-    if (!el) return
-    const firstCard = el.querySelector<HTMLElement>('[data-service-card]')
-    const step = (firstCard?.offsetWidth ?? 440) + 20
-    const maxScroll = el.scrollWidth - el.clientWidth
-
-    if (maxScroll <= 0) return
-
-    if (direction === 1 && el.scrollLeft >= maxScroll - 8) {
-      el.scrollTo({ left: 0, behavior: 'smooth' })
-    } else if (direction === -1 && el.scrollLeft <= 8) {
-      el.scrollTo({ left: maxScroll, behavior: 'smooth' })
-    } else {
-      el.scrollBy({ left: direction * step, behavior: 'smooth' })
-    }
-  }
+  const go = (direction: -1 | 1) => setPos((p) => p + direction)
 
   useEffect(() => {
-    if (paused || cards.length < 2) return
-    const id = window.setInterval(() => {
-      scrollByCard(1)
-    }, intervalMs)
+    if (paused || count < 2) return
+    const id = window.setInterval(() => setPos((p) => p + 1), intervalMs)
     return () => window.clearInterval(id)
-  }, [paused, cards.length, intervalMs])
+  }, [paused, count, intervalMs])
+
+  // When the slide glides out of the middle copy, wait for the transition to finish,
+  // then jump (without animation) to the equivalent card in the middle copy.
+  useEffect(() => {
+    if (pos < count || pos >= 2 * count) {
+      const t = window.setTimeout(() => {
+        setAnimate(false)
+        setPos((p) => (p >= 2 * count ? p - count : p + count))
+      }, 720)
+      return () => window.clearTimeout(t)
+    }
+  }, [pos, count])
+
+  // Turn the transition back on after the instant jump has been painted.
+  useEffect(() => {
+    if (animate) return
+    const raf = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setAnimate(true))
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [animate])
 
   return (
     <div className="mt-14 first:mt-10">
@@ -1101,19 +1110,33 @@ function CategoryServiceSlideshow({
           </h3>
           <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label={`${title} slides`}>
+            {cards.map((card, i) => (
+              <button
+                key={card.id}
+                type="button"
+                aria-label={`Show ${card.title}`}
+                aria-selected={i === index}
+                onClick={() => setPos(count + i)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === index ? 'w-6 bg-primary' : 'w-2 bg-primary/25 hover:bg-primary/50'
+                }`}
+              />
+            ))}
+          </div>
           <button
             type="button"
-            aria-label={`Scroll ${title} left`}
-            onClick={() => scrollByCard(-1)}
+            aria-label={`Previous ${title} slide`}
+            onClick={() => go(-1)}
             className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <ChevronLeft className="size-5" />
           </button>
           <button
             type="button"
-            aria-label={`Scroll ${title} right`}
-            onClick={() => scrollByCard(1)}
+            aria-label={`Next ${title} slide`}
+            onClick={() => go(1)}
             className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             <ChevronRight className="size-5" />
@@ -1122,63 +1145,67 @@ function CategoryServiceSlideshow({
       </div>
 
       <div
-        ref={trackRef}
+        className="mt-6 overflow-hidden [--slide-step:100%] sm:[--slide-step:50%] lg:[--slide-step:33.3333%]"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-        className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
       >
-        {cards.map((card, i) => {
-          const number = String(i + 1).padStart(2, '0')
-          return (
-            <article
-              key={card.id}
-              data-service-card
-              className="group w-[84vw] max-w-[460px] shrink-0 snap-start sm:w-[420px] lg:w-[460px]"
-            >
-              <Link href="/contact#appointment" className="block h-full">
-                <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
-                  >
-                    {number}
-                  </span>
-                  <div className="relative flex items-start justify-between gap-4">
-                    <h4 className="font-serif text-xl font-semibold text-primary">
-                      {card.title}
-                    </h4>
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
-                      <ChevronRight className="size-4" />
+        <div
+          className={`flex ${animate ? 'transition-transform duration-700 ease-out' : ''}`}
+          style={{ transform: `translateX(calc(-${pos} * var(--slide-step, 100%)))` }}
+        >
+          {loopCards.map((card, i) => {
+            const origIndex = i % count
+            const number = String(origIndex + 1).padStart(2, '0')
+            return (
+              <article
+                key={`${card.id}-${i}`}
+                className="group w-full shrink-0 px-2.5 sm:w-1/2 lg:w-1/3"
+              >
+                <Link href="/contact#appointment" className="block h-full">
+                  <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
+                    >
+                      {number}
                     </span>
+                    <div className="relative flex items-start justify-between gap-4">
+                      <h4 className="font-serif text-xl font-semibold text-primary">
+                        {card.title}
+                      </h4>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
+                        <ChevronRight className="size-4" />
+                      </span>
+                    </div>
+                    <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                      {card.description}
+                    </p>
                   </div>
-                  <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
-                    {card.description}
-                  </p>
-                </div>
 
-                <div
-                  className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
-                    card.contain ? 'bg-white p-1.5' : 'bg-muted'
-                  }`}
-                >
-                  <Image
-                    src={card.image}
-                    alt={card.imageAlt}
-                    fill
-                    sizes="(min-width: 1024px) 460px, 85vw"
-                    className={
-                      card.contain
-                        ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
-                        : 'object-cover transition-transform duration-500 group-hover:scale-105'
-                    }
-                  />
-                </div>
-              </Link>
-            </article>
-          )
-        })}
+                  <div
+                    className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
+                      card.contain ? 'bg-white p-1.5' : 'bg-muted'
+                    }`}
+                  >
+                    <Image
+                      src={card.image}
+                      alt={card.imageAlt}
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className={
+                        card.contain
+                          ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
+                          : 'object-cover transition-transform duration-500 group-hover:scale-105'
+                      }
+                    />
+                  </div>
+                </Link>
+              </article>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
