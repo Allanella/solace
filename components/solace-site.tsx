@@ -576,7 +576,7 @@ const HERO_SLIDES = [
 ]
 
 export function HeroSection() {
-  const { index, setIndex, go, pause, resume } = useAutoSlide(HERO_SLIDES.length, 5500)
+  const { index, setIndex, go, pause, resume } = useAutoSlide(HERO_SLIDES.length, 4000)
   const slide = HERO_SLIDES[index] ?? HERO_SLIDES[0]
 
   return (
@@ -1070,7 +1070,7 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
     if (paused || cards.length < 2) return
     const id = window.setInterval(() => {
       scrollByCard(1)
-    }, 3800)
+    }, 3200)
     return () => window.clearInterval(id)
   }, [paused, cards.length])
 
@@ -1467,7 +1467,7 @@ export function MissionSection() {
 
 /** Team section — smooth horizontal sliding carousel for all screen sizes. */
 export function TeamSection() {
-  const { index, setIndex, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 4500)
+  const { index, setIndex, go, pause, resume } = useAutoSlide(TEAM_MEMBERS.length, 3800)
 
   return (
     <section className="bg-muted/60">
