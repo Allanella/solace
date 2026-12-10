@@ -967,7 +967,25 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     imageAlt: 'Dental sealants step-by-step protection against cavities',
     contain: true,
   },
+  {
+    id: 'space-maintainers',
+    category: 'preventive',
+    categoryLabel: 'Preventive Care',
+    title: 'Space Maintainers',
+    description: 'Custom-fitted appliances that hold open the space for incoming permanent teeth when a baby tooth is lost early.',
+    image: '/pix/space maintainer.jpeg',
+    imageAlt: 'Dental space maintainer holding room for an incoming permanent tooth',
+  },
   // Restorative Services
+  {
+    id: 'dental-fillings',
+    category: 'restorative',
+    categoryLabel: 'Restorative Services',
+    title: 'Dental Fillings',
+    description: 'Tooth-coloured fillings that repair cavities cleanly and restore natural strength and comfort.',
+    image: '/pix/filling.webp',
+    imageAlt: 'Dental filling restoring a decayed tooth',
+  },
   {
     id: 'dental-crowns',
     category: 'restorative',
@@ -1011,8 +1029,8 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Cosmetic Dentistry',
     title: 'Teeth Whitening',
     description: 'Safe, professional whitening treatments for a noticeably brighter, more confident smile.',
-    image: '/pix/set-a-after.webp',
-    imageAlt: 'Professional teeth whitening results at Solace Dentalcare',
+    image: '/pix/whitening-contrast.webp',
+    imageAlt: 'Teeth whitening before and after contrast at Solace Dentalcare',
   },
   {
     id: 'braces',
@@ -1029,17 +1047,8 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Cosmetic Dentistry',
     title: 'Clear Aligners & Retainers',
     description: 'Discreet, removable clear aligners and custom retainers to straighten and maintain your smile.',
-    image: '/pix/clear-aligners.webp',
+    image: '/pix/clear-aligners2-card.webp',
     imageAlt: 'Clear aligners and retainers at Solace Dentalcare',
-  },
-  {
-    id: 'smile-makeover',
-    category: 'cosmetic',
-    categoryLabel: 'Cosmetic Dentistry',
-    title: 'Smile Makeover',
-    description: 'Personalised cosmetic plans combining whitening, bonding, shaping, and restorations for your dream smile.',
-    image: '/pix/whitening-after.webp',
-    imageAlt: 'Smile makeover cosmetic dentistry results',
   },
 ]
 
@@ -1192,7 +1201,7 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
     {
       id: 'cosmetic',
       title: 'Cosmetic Dentistry',
-      description: 'Brighten and align your smile with whitening, braces, clear aligners, and smile makeovers.',
+      description: 'Brighten and align your smile with whitening, braces, and clear aligners.',
       intervalMs: 4200,
     },
   ]

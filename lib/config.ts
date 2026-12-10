@@ -138,7 +138,6 @@ export const SERVICES = [
       'Crowns',
       'Bridges',
       'Retainers',
-      'Smile Makeover',
     ],
   },
 ]
@@ -283,6 +282,18 @@ export const SERVICE_ITEM_GALLERIES: Record<
       alt: 'Dental sealants step-by-step protection against cavities',
     },
   ],
+  'Space Maintainers': [
+    {
+      src: '/pix/space maintainer.jpeg',
+      alt: 'Dental space maintainer holding room for an incoming permanent tooth',
+    },
+  ],
+  Fillings: [
+    {
+      src: '/pix/filling.webp',
+      alt: 'Dental filling restoring a decayed tooth',
+    },
+  ],
   Crowns: [
     { src: '/pix/crowns-merged.webp', alt: 'Dental crown placement and finished restoration' },
     { src: '/pix/crown3.webp', alt: 'Dental crowns before and after restoration' },
@@ -323,13 +334,13 @@ export const SERVICE_ITEM_GALLERIES: Record<
   ],
   'Clear Aligners': [
     {
-      src: '/pix/clear-aligners.webp',
+      src: '/pix/clear aligners2.jpeg',
       alt: 'Clear aligners and retainers at Solace Dentalcare',
     },
   ],
   Retainers: [
     {
-      src: '/pix/clear-aligners.webp',
+      src: '/pix/clear aligners2.jpeg',
       alt: 'Clear aligners and retainers at Solace Dentalcare',
     },
   ],
