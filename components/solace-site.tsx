@@ -1047,8 +1047,9 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Cosmetic Dentistry',
     title: 'Clear Aligners & Retainers',
     description: 'Discreet, removable clear aligners and custom retainers to straighten and maintain your smile.',
-    image: '/pix/clear-aligners2-card.webp',
+    image: '/pix/clear aligners2.jpeg',
     imageAlt: 'Clear aligners and retainers at Solace Dentalcare',
+    contain: true,
   },
 ]
 
@@ -1056,50 +1057,14 @@ function CategoryServiceSlideshow({
   title,
   description,
   cards,
-  intervalMs = 3500,
+  intervalMs = 3800,
 }: {
   title: string
   description: string
   cards: ServiceSlideCard[]
   intervalMs?: number
 }) {
-  const count = cards.length
-  // Three copies of the cards so the slider can glide forward or backward without running out.
-  // `pos` is the absolute card position; the middle copy (starting at `count`) is the "home" range.
-  const loopCards = [...cards, ...cards, ...cards]
-  const [pos, setPos] = useState(count)
-  const [animate, setAnimate] = useState(true)
-  const [paused, setPaused] = useState(false)
-  const index = ((pos % count) + count) % count
-
-  const go = (direction: -1 | 1) => setPos((p) => p + direction)
-
-  useEffect(() => {
-    if (paused || count < 2) return
-    const id = window.setInterval(() => setPos((p) => p + 1), intervalMs)
-    return () => window.clearInterval(id)
-  }, [paused, count, intervalMs])
-
-  // When the slide glides out of the middle copy, wait for the transition to finish,
-  // then jump (without animation) to the equivalent card in the middle copy.
-  useEffect(() => {
-    if (pos < count || pos >= 2 * count) {
-      const t = window.setTimeout(() => {
-        setAnimate(false)
-        setPos((p) => (p >= 2 * count ? p - count : p + count))
-      }, 720)
-      return () => window.clearTimeout(t)
-    }
-  }, [pos, count])
-
-  // Turn the transition back on after the instant jump has been painted.
-  useEffect(() => {
-    if (animate) return
-    const raf = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => setAnimate(true))
-    })
-    return () => window.cancelAnimationFrame(raf)
-  }, [animate])
+  const { index, setIndex, go, pause, resume } = useAutoSlide(cards.length, intervalMs)
 
   return (
     <div className="mt-14 first:mt-10">
@@ -1118,7 +1083,7 @@ function CategoryServiceSlideshow({
                 type="button"
                 aria-label={`Show ${card.title}`}
                 aria-selected={i === index}
-                onClick={() => setPos(count + i)}
+                onClick={() => setIndex(i)}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   i === index ? 'w-6 bg-primary' : 'w-2 bg-primary/25 hover:bg-primary/50'
                 }`}
@@ -1145,64 +1110,59 @@ function CategoryServiceSlideshow({
       </div>
 
       <div
-        className="mt-6 overflow-hidden [--slide-step:100%] sm:[--slide-step:50%] lg:[--slide-step:33.3333%]"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
+        className="mt-6 overflow-hidden rounded-[2rem]"
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+        onFocusCapture={pause}
+        onBlurCapture={resume}
       >
         <div
-          className={`flex ${animate ? 'transition-transform duration-700 ease-out' : ''}`}
-          style={{ transform: `translateX(calc(-${pos} * var(--slide-step, 100%)))` }}
+          className="flex transition-transform duration-700 ease-out"
+          style={{ transform: `translateX(-${index * 100}%)` }}
         >
-          {loopCards.map((card, i) => {
-            const origIndex = i % count
-            const number = String(origIndex + 1).padStart(2, '0')
+          {cards.map((card, i) => {
+            const number = String(i + 1).padStart(2, '0')
             return (
-              <article
-                key={`${card.id}-${i}`}
-                className="group w-full shrink-0 px-2.5 sm:w-1/2 lg:w-1/3"
-              >
-                <Link href="/contact#appointment" className="block h-full">
-                  <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-muted/60 p-6 transition-colors duration-300 group-hover:border-secondary/50 group-hover:bg-muted">
+              <div key={card.id} className="w-full shrink-0 px-0.5">
+                <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-2">
+                  {/* Text segment */}
+                  <div className="relative flex flex-col justify-center p-7 sm:p-10">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-5 top-2 select-none font-serif text-6xl font-bold leading-none text-primary/[0.07]"
+                      className="pointer-events-none absolute right-8 top-4 select-none font-serif text-7xl font-bold leading-none text-primary/[0.06]"
                     >
                       {number}
                     </span>
-                    <div className="relative flex items-start justify-between gap-4">
-                      <h4 className="font-serif text-xl font-semibold text-primary">
-                        {card.title}
-                      </h4>
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-primary-foreground">
-                        <ChevronRight className="size-4" />
-                      </span>
-                    </div>
-                    <p className="relative mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                      {i + 1} / {cards.length}
+                    </p>
+                    <h4 className="mt-3 font-serif text-2xl font-semibold text-primary sm:text-3xl">
+                      {card.title}
+                    </h4>
+                    <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
                       {card.description}
                     </p>
+                    <div className="mt-7">
+                      <Link href="/contact#appointment">
+                        <Button className="rounded-full px-6">
+                          Book this treatment <CircleArrowRight data-icon="inline-end" />
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
 
-                  <div
-                    className={`relative mt-3 aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 shadow-sm ${
-                      card.contain ? 'bg-white p-1.5' : 'bg-muted'
-                    }`}
-                  >
+                  {/* Image segment */}
+                  <div className="relative h-[320px] bg-muted/40 sm:h-[380px] lg:h-[420px]">
                     <Image
                       src={card.image}
                       alt={card.imageAlt}
                       fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className={
-                        card.contain
-                          ? 'object-contain transition-transform duration-500 group-hover:scale-[1.03]'
-                          : 'object-cover transition-transform duration-500 group-hover:scale-105'
-                      }
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className={card.contain ? 'object-contain p-2' : 'object-cover'}
                     />
                   </div>
-                </Link>
-              </article>
+                </article>
+              </div>
             )
           })}
         </div>
