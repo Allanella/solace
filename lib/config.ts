@@ -328,7 +328,7 @@ export const SERVICE_ITEM_GALLERIES: Record<
   ],
   Braces: [
     {
-      src: '/pix/braces.webp',
+      src: '/pix/braces-full.webp',
       alt: 'Metal and ceramic braces options at Solace Dentalcare',
     },
   ],

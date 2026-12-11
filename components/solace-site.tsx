@@ -954,7 +954,7 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Preventive Care',
     title: 'Professional Cleaning',
     description: 'Gentle scaling and polishing to remove plaque, tartar, and stains for healthier gums and fresher breath.',
-    image: '/pix/cleaning-contrast.webp',
+    image: '/pix/cleaning-balanced.webp',
     imageAlt: 'Professional teeth cleaning before and after scaling results',
   },
   {
@@ -1038,7 +1038,7 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Cosmetic Dentistry',
     title: 'Braces',
     description: 'Modern orthodontic braces to gently align teeth and create a balanced, confident smile.',
-    image: '/pix/braces.webp',
+    image: '/pix/braces-full.webp',
     imageAlt: 'Dental braces options at Solace Dentalcare',
   },
   {
