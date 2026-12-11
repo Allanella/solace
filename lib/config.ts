@@ -344,6 +344,12 @@ export const SERVICE_ITEM_GALLERIES: Record<
       alt: 'Clear aligners and retainers at Solace Dentalcare',
     },
   ],
+  'Tooth Gems/Dental Jewelry': [
+    {
+      src: '/pix/tooth-gems.webp',
+      alt: 'Tooth gems and dental jewelry at Solace Dentalcare',
+    },
+  ],
 }
 
 export const APPOINTMENT_STEPS = [

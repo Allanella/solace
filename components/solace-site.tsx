@@ -545,7 +545,7 @@ const HERO_SLIDES = [
     src: PIX.reception,
     eyebrow: 'A Warm Welcome in Najeera II',
     title: 'Comfort From the Moment You Arrive',
-    body: 'Step into a calm, welcoming clinic where our reception and clinical team guide every visit with patience and care.',
+    body: 'Step into a calm, welcoming environment where our reception and clinical team guide every visit with patience and care.',
     primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
     secondaryCta: { label: 'See Services', href: '#services' },
   },
@@ -553,7 +553,7 @@ const HERO_SLIDES = [
     src: PIX.surgeryRoom,
     eyebrow: 'Modern Dental Equipment',
     title: 'Gentle Care in a Calm Surgery Space',
-    body: 'Clean, well-equipped treatment rooms designed to keep every checkup, cleaning, and procedure relaxed and stress-free.',
+    body: 'Clean, well-equipped treatment rooms designed to keep every dental visit and treatment procedure relaxed and stress-free.',
     primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
     secondaryCta: { label: 'See Services', href: '#services' },
   },
@@ -561,15 +561,15 @@ const HERO_SLIDES = [
     src: PIX.aboutPrimary,
     eyebrow: 'Children, Teens & Adults',
     title: 'Dental Care for the Whole Family',
-    body: 'Preventive, restorative, and cosmetic dentistry tailored for kids, teens, and adults so everyone smiles with confidence.',
+    body: 'Preventive, restorative, and cosmetic dentistry tailored for kids, teens, and adults, so that means everyone smiles with confidence.',
     primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
     secondaryCta: { label: 'Learn More', href: '/about' },
   },
   {
-    src: PIX.aboutSecondary,
-    eyebrow: 'Your Smile, Our Priority',
-    title: 'Experienced Hands, Honest Care',
-    body: 'Clear explanations, fair pricing, and compassionate professionals dedicated to long-lasting oral health.',
+    src: '/pix/team.webp',
+    eyebrow: 'The Solace Dentalcare Team',
+    title: 'Caring Hands Behind Every Smile',
+    body: 'Meet our friendly clinicians and dental nurses in Najeera II — dedicated to gentle, attentive care at every visit.',
     primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
     secondaryCta: { label: 'See Services', href: '#services' },
   },
@@ -1047,9 +1047,17 @@ const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
     categoryLabel: 'Cosmetic Dentistry',
     title: 'Clear Aligners & Retainers',
     description: 'Discreet, removable clear aligners and custom retainers to straighten and maintain your smile.',
-    image: '/pix/clear aligners2.jpeg',
+    image: '/pix/clear-aligners-stacked.webp',
     imageAlt: 'Clear aligners and retainers at Solace Dentalcare',
-    contain: true,
+  },
+  {
+    id: 'tooth-gems',
+    category: 'cosmetic',
+    categoryLabel: 'Cosmetic Dentistry',
+    title: 'Tooth Gems',
+    description: 'Safe, painless dental jewelry bonded cleanly to your tooth for a subtle, sparkling smile accent.',
+    image: '/pix/tooth-gems.webp',
+    imageAlt: 'Tooth gems and dental jewelry at Solace Dentalcare',
   },
 ]
 
@@ -1064,18 +1072,49 @@ function CategoryServiceSlideshow({
   cards: ServiceSlideCard[]
   intervalMs?: number
 }) {
-  const { index, setIndex, go, pause, resume } = useAutoSlide(cards.length, intervalMs)
+  const count = cards.length
+  const loopCards = [...cards, ...cards, ...cards]
+  const [pos, setPos] = useState(count)
+  const [animate, setAnimate] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const index = ((pos % count) + count) % count
+
+  const go = (direction: -1 | 1) => setPos((p) => p + direction)
+
+  useEffect(() => {
+    if (paused || count < 2) return
+    const id = window.setInterval(() => setPos((p) => p + 1), intervalMs)
+    return () => window.clearInterval(id)
+  }, [paused, count, intervalMs])
+
+  useEffect(() => {
+    if (pos < count || pos >= 2 * count) {
+      const t = window.setTimeout(() => {
+        setAnimate(false)
+        setPos((p) => (p >= 2 * count ? p - count : p + count))
+      }, 720)
+      return () => window.clearTimeout(t)
+    }
+  }, [pos, count])
+
+  useEffect(() => {
+    if (animate) return
+    const raf = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setAnimate(true))
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [animate])
 
   return (
-    <div className="mt-14 first:mt-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mt-12 first:mt-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h3 className="font-serif text-2xl font-bold tracking-tight text-primary sm:text-3xl">
             {title}
           </h3>
-          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5" role="tablist" aria-label={`${title} slides`}>
             {cards.map((card, i) => (
               <button
@@ -1083,7 +1122,7 @@ function CategoryServiceSlideshow({
                 type="button"
                 aria-label={`Show ${card.title}`}
                 aria-selected={i === index}
-                onClick={() => setIndex(i)}
+                onClick={() => setPos(count + i)}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   i === index ? 'w-6 bg-primary' : 'w-2 bg-primary/25 hover:bg-primary/50'
                 }`}
@@ -1094,74 +1133,76 @@ function CategoryServiceSlideshow({
             type="button"
             aria-label={`Previous ${title} slide`}
             onClick={() => go(-1)}
-            className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            <ChevronLeft className="size-5" />
+            <ChevronLeft className="size-4" />
           </button>
           <button
             type="button"
             aria-label={`Next ${title} slide`}
             onClick={() => go(1)}
-            className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            <ChevronRight className="size-5" />
+            <ChevronRight className="size-4" />
           </button>
         </div>
       </div>
 
       <div
-        className="mt-6 overflow-hidden rounded-[2rem]"
-        onMouseEnter={pause}
-        onMouseLeave={resume}
-        onFocusCapture={pause}
-        onBlurCapture={resume}
+        className="mt-5 overflow-hidden [--slide-step:100%] lg:[--slide-step:50%]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
       >
         <div
-          className="flex transition-transform duration-700 ease-out"
-          style={{ transform: `translateX(-${index * 100}%)` }}
+          className={`flex ${animate ? 'transition-transform duration-700 ease-out' : ''}`}
+          style={{ transform: `translateX(calc(-${pos} * var(--slide-step, 100%)))` }}
         >
-          {cards.map((card, i) => {
-            const number = String(i + 1).padStart(2, '0')
+          {loopCards.map((card, i) => {
+            const origIndex = i % count
+            const number = String(origIndex + 1).padStart(2, '0')
             return (
-              <div key={card.id} className="w-full shrink-0 px-0.5">
-                <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-2">
-                  {/* Text segment */}
-                  <div className="relative flex flex-col justify-center p-7 sm:p-10">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-8 top-4 select-none font-serif text-7xl font-bold leading-none text-primary/[0.06]"
-                    >
-                      {number}
-                    </span>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
-                      {i + 1} / {cards.length}
-                    </p>
-                    <h4 className="mt-3 font-serif text-2xl font-semibold text-primary sm:text-3xl">
-                      {card.title}
-                    </h4>
-                    <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
-                      {card.description}
-                    </p>
-                    <div className="mt-7">
-                      <Link href="/contact#appointment">
-                        <Button className="rounded-full px-6">
-                          Book this treatment <CircleArrowRight data-icon="inline-end" />
-                        </Button>
-                      </Link>
+              <div key={`${card.id}-${i}`} className="w-full shrink-0 px-2.5 lg:w-1/2">
+                <Link href="/contact#appointment" className="group block h-full">
+                  <article className="grid h-full overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm transition-shadow duration-300 group-hover:shadow-md sm:grid-cols-[1fr_1.05fr]">
+                    {/* Text segment (left) */}
+                    <div className="flex flex-col justify-center p-5 sm:p-6">
+                      <span className="text-xs font-bold tracking-[0.16em] text-secondary">
+                        {number}
+                      </span>
+                      <h4 className="mt-1.5 font-serif text-lg font-semibold leading-snug text-primary sm:text-xl">
+                        {card.title}
+                      </h4>
+                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                        {card.description}
+                      </p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-primary transition-colors group-hover:text-secondary">
+                        Book treatment
+                        <ChevronRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </span>
                     </div>
-                  </div>
 
-                  {/* Image segment */}
-                  <div className="relative h-[320px] bg-muted/40 sm:h-[380px] lg:h-[420px]">
-                    <Image
-                      src={card.image}
-                      alt={card.imageAlt}
-                      fill
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                      className={card.contain ? 'object-contain p-2' : 'object-cover'}
-                    />
-                  </div>
-                </article>
+                    {/* Image segment (right) */}
+                    <div
+                      className={`relative aspect-[4/3] w-full overflow-hidden sm:aspect-auto sm:min-h-[240px] ${
+                        card.contain ? 'bg-white' : 'bg-muted'
+                      }`}
+                    >
+                      <Image
+                        src={card.image}
+                        alt={card.imageAlt}
+                        fill
+                        sizes="(min-width: 1024px) 26vw, (min-width: 640px) 50vw, 100vw"
+                        className={
+                          card.contain
+                            ? 'object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.03]'
+                            : 'object-cover transition-transform duration-500 group-hover:scale-105'
+                        }
+                      />
+                    </div>
+                  </article>
+                </Link>
               </div>
             )
           })}
@@ -1196,11 +1237,10 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
   return (
     <section id="services" className="bg-background py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <SectionHeading
-          eyebrow="Our Services"
-          title="Comprehensive Dental Care"
-          body="Organised into Preventive, Restorative, and Cosmetic care — each category slides automatically to the right."
-        />
+          <SectionHeading
+            eyebrow="Our Services"
+            title="Comprehensive Dental Care"
+          />
 
         {groups.map((group) => (
           <CategoryServiceSlideshow
@@ -1482,22 +1522,12 @@ export function MissionSection() {
   )
 }
 
-/** Team section — smooth horizontal sliding carousel keeping full uncropped staff photos + group photo. */
+/** Team section — smooth horizontal sliding carousel with uniform 4:5 staff portraits. */
 export function TeamSection() {
-  const teamSlides = [
-    {
-      id: 'solace-team',
-      name: 'The Solace Dentalcare Team',
-      role: 'Clinical & Patient Care Team',
-      qualifications: 'Najeera II Clinic · Kampala',
-      bio: 'Our dedicated clinicians and dental nurses work together to make every visit gentle, welcoming, and stress-free.',
-      photo: '/pix/team.webp',
-    },
-    ...TEAM_MEMBERS.map((member) => ({
-      ...member,
-      photo: TEAM_PHOTOS[member.id] ?? null,
-    })),
-  ]
+  const teamSlides = TEAM_MEMBERS.map((member) => ({
+    ...member,
+    photo: TEAM_PHOTOS[member.id] ?? null,
+  }))
 
   const { index, setIndex, go, pause, resume } = useAutoSlide(teamSlides.length, 3800)
 
@@ -1559,15 +1589,19 @@ export function TeamSection() {
               const number = String(i + 1).padStart(2, '0')
               return (
                 <div key={member.id} className="w-full shrink-0 px-0.5">
-                  <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[1.05fr_0.95fr]">
-                    <div className="relative h-[360px] bg-muted/40 sm:h-[440px] lg:h-[480px]">
+                  <article className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-[360px_1fr]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-primary/5">
                       {member.photo ? (
                         <Image
                           src={member.photo}
                           alt={member.name}
                           fill
-                          sizes="(min-width: 768px) 50vw, 100vw"
-                          className="object-contain p-2"
+                          sizes="(min-width: 768px) 360px, 100vw"
+                          className={
+                            member.id === 'solace-team'
+                              ? 'object-cover object-center'
+                              : 'object-cover object-top'
+                          }
                         />
                       ) : (
                         <div className="flex size-full items-center justify-center">
