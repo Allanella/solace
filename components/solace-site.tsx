@@ -101,6 +101,8 @@ const PIX = {
   aboutSecondary: '/pix/about-secondary.webp',
   reception: '/pix/reception.webp',
   surgeryRoom: '/pix/surgery-room.webp',
+  clinicSign: '/pix/clinic-sign.webp',
+  teamGroup: '/pix/team-group.webp',
   missionBg: '/pix/mission-bg.webp',
   visionBg: '/pix/vision-bg.webp',
 }
@@ -566,12 +568,13 @@ const HERO_SLIDES = [
     secondaryCta: { label: 'Learn More', href: '/about' },
   },
   {
-    src: '/pix/team.webp',
-    eyebrow: 'The Solace Dentalcare Team',
-    title: 'Caring Hands Behind Every Smile',
-    body: 'Meet our friendly clinicians and dental nurses in Najeera II — dedicated to gentle, attentive care at every visit.',
-    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    secondaryCta: { label: 'See Services', href: '#services' },
+    src: PIX.clinicSign,
+    eyebrow: 'Find Us in Najeera II',
+    title: 'Easy to Spot. Easy to Reach.',
+    body: 'Look for the Solace Dentalcare Clinic sign opposite Najeera II Central Market — open daily for checkups, treatments, and family dental care.',
+    primaryCta: { label: 'Get Directions', href: CLINIC_CONFIG.location.mapsUrl },
+    secondaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
+    contain: true,
   },
 ]
 
@@ -665,14 +668,35 @@ export function HeroSection() {
                   i === index ? 'scale-100 opacity-100' : 'pointer-events-none scale-105 opacity-0'
                 }`}
               >
-                <Image
-                  src={item.src}
-                  alt={item.title}
-                  fill
-                  priority={i === 0}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover object-center"
-                />
+                {item.contain ? (
+                  <>
+                    <Image
+                      src={item.src}
+                      alt=""
+                      fill
+                      aria-hidden
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className="scale-110 object-cover object-center blur-2xl"
+                    />
+                    <Image
+                      src={item.src}
+                      alt={item.title}
+                      fill
+                      priority={i === 0}
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className="object-contain object-center"
+                    />
+                  </>
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt={item.title}
+                    fill
+                    priority={i === 0}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-cover object-center"
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -1522,7 +1546,7 @@ export function MissionSection() {
   )
 }
 
-/** Team section — smooth horizontal sliding carousel with uniform 4:5 staff portraits. */
+/** Team section — group photo banner + smooth 4:5 portrait carousel for staff. */
 export function TeamSection() {
   const teamSlides = TEAM_MEMBERS.map((member) => ({
     ...member,
@@ -1538,7 +1562,7 @@ export function TeamSection() {
           <SectionHeading
             eyebrow="Our dental team"
             title="People who care about your smile"
-            body="Meet our team — slides automatically, hover to pause or use the arrows."
+            body="Meet our clinicians and dental nurses — group photo first, then each team member slides automatically."
           />
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2" role="tablist" aria-label="Team members">
@@ -1574,8 +1598,19 @@ export function TeamSection() {
           </div>
         </div>
 
+        {/* Landscape group photo — kept outside the portrait slider so staff crops stay intact */}
+        <div className="relative mt-10 aspect-[16/10] w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm sm:aspect-[2/1]">
+          <Image
+            src={PIX.teamGroup}
+            alt="The Solace Dentalcare clinical team at reception"
+            fill
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            className="object-cover object-[center_35%]"
+          />
+        </div>
+
         <div
-          className="mt-10 overflow-hidden rounded-[2rem]"
+          className="mt-8 overflow-hidden rounded-[2rem]"
           onMouseEnter={pause}
           onMouseLeave={resume}
           onFocusCapture={pause}
@@ -1597,11 +1632,7 @@ export function TeamSection() {
                           alt={member.name}
                           fill
                           sizes="(min-width: 768px) 360px, 100vw"
-                          className={
-                            member.id === 'solace-team'
-                              ? 'object-cover object-center'
-                              : 'object-cover object-top'
-                          }
+                          className="object-cover object-top"
                         />
                       ) : (
                         <div className="flex size-full items-center justify-center">
@@ -1962,14 +1993,33 @@ export function LocationMap() {
         title="Find us on the map"
         body={CLINIC_CONFIG.location.address}
       />
-      <div className="mt-12 overflow-hidden rounded-[2rem] border border-border shadow-xl">
-        <iframe
-          src={googleMapsEmbedSrc()}
-          title="Solace Dentalcare location on Google Maps"
-          className="h-[380px] w-full sm:h-[460px]"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+      <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-stretch">
+        <div className="relative aspect-[2/1] overflow-hidden rounded-[2rem] border border-border bg-muted shadow-xl lg:aspect-auto lg:min-h-[380px]">
+          <Image
+            src={PIX.clinicSign}
+            alt=""
+            fill
+            aria-hidden
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="scale-110 object-cover object-center blur-2xl"
+          />
+          <Image
+            src={PIX.clinicSign}
+            alt="Solace Dentalcare Clinic sign in Najeera II"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-contain object-center"
+          />
+        </div>
+        <div className="overflow-hidden rounded-[2rem] border border-border shadow-xl">
+          <iframe
+            src={googleMapsEmbedSrc()}
+            title="Solace Dentalcare location on Google Maps"
+            className="h-[280px] w-full sm:h-[380px] lg:h-full lg:min-h-[380px]"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <a href={CLINIC_CONFIG.location.mapsUrl} target="_blank" rel="noreferrer">
