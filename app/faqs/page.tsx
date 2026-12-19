@@ -1,2 +1,12 @@
 import { FAQsPage } from '@/components/solace-site'
-export default function Page() { return <FAQsPage /> }
+import { PublicShell } from '@/components/public-shell'
+
+export const dynamic = 'force-dynamic'
+
+export default function Page() {
+  return (
+    <PublicShell>
+      <FAQsPage />
+    </PublicShell>
+  )
+}

@@ -20,6 +20,7 @@ import {
   Heart,
   Lightbulb,
   Globe,
+  LockKeyhole,
   Mail,
   MapPin,
   MessageCircle,
@@ -33,18 +34,8 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
-import {
-  APPOINTMENT_STEPS,
-  CLINIC_CONFIG,
-  FAQ_ITEMS,
-  NAVIGATION,
-  POPULAR_SERVICES,
-  SERVICE_ITEM_GALLERIES,
-  SERVICES,
-  TEAM_MEMBERS,
-  TRUST_POINTS,
-  VALUES,
-} from '@/lib/config'
+import type { ClinicContent } from '@/lib/cms/types'
+import { useSiteContent } from '@/components/site-content-provider'
 import { Button } from '@/components/ui/button'
 
 /* ---------------------------------------------------------------------- */
@@ -60,8 +51,8 @@ function Facebook({ className }: { className?: string }) {
   )
 }
 
-function whatsappLink(message?: string) {
-  const number = CLINIC_CONFIG.contact.whatsapp?.replace(/\D/g, '')
+function whatsappLink(clinic: ClinicContent, message?: string) {
+  const number = clinic.contact.whatsapp?.replace(/\D/g, '')
   if (!number) return '#'
   const base = `https://wa.me/${number}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base
@@ -71,50 +62,27 @@ function phoneHrefFor(phone: string) {
   return phone.startsWith('[') ? undefined : `tel:${phone.replace(/\s/g, '')}`
 }
 
-function googleBusinessHref() {
+function googleBusinessHref(clinic: ClinicContent) {
   return (
-    CLINIC_CONFIG.googleBusinessUrl ||
-    CLINIC_CONFIG.location.mapsUrl ||
-    `https://www.google.com/maps/search/?api=1&query=${CLINIC_CONFIG.location.coordinates.lat},${CLINIC_CONFIG.location.coordinates.lng}`
+    clinic.googleBusinessUrl ||
+    clinic.location.mapsUrl ||
+    `https://www.google.com/maps/search/?api=1&query=${clinic.location.coordinates.lat},${clinic.location.coordinates.lng}`
   )
 }
 
-function googleMapsEmbedSrc() {
-  if (CLINIC_CONFIG.location.mapsEmbedUrl) return CLINIC_CONFIG.location.mapsEmbedUrl
-  const { lat, lng } = CLINIC_CONFIG.location.coordinates
+function googleMapsEmbedSrc(clinic: ClinicContent) {
+  if (clinic.location.mapsEmbedUrl) return clinic.location.mapsEmbedUrl
+  const { lat, lng } = clinic.location.coordinates
   return `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`
 }
 
-function reviewSummary() {
-  const reviews = CLINIC_CONFIG.reviews ?? []
+function reviewSummary(clinic: ClinicContent) {
+  const reviews = clinic.reviews ?? []
   if (reviews.length === 0) {
     return { average: 5.0, count: 0, hasReviews: false }
   }
   const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
   return { average: Math.round(average * 10) / 10, count: reviews.length, hasReviews: true }
-}
-
-const PIX = {
-  // Swap: about-primary leads the homepage hero; former hero moves to About
-  hero: '/pix/about-primary.webp',
-  aboutPrimary: '/pix/hero.webp',
-  aboutSecondary: '/pix/about-secondary.webp',
-  reception: '/pix/reception.webp',
-  surgeryRoom: '/pix/surgery-room.webp',
-  clinicSign: '/pix/clinic-sign.webp',
-  teamGroup: '/pix/team-group.webp',
-  missionBg: '/pix/mission-bg.webp',
-  visionBg: '/pix/vision-bg.webp',
-}
-
-/** Team photos, keyed by each person's `id` in TEAM_MEMBERS (lib/config.ts).
- *  Keying by id (not list position) means a photo always stays with the
- *  right person, even if the order of the team list changes.
- *  All files live in /public/pix/. */
-const TEAM_PHOTOS: Record<string, string> = {
-  'kafeero-peter': '/pix/team-kafeero-peter.webp',
-  'nakayima-caroline': '/pix/team-nakayima-caroline.webp',
-  'nansukusa-sophie': '/pix/team-nansukusa-sophie.webp',
 }
 
 const iconMap = {
@@ -272,12 +240,13 @@ function AnimatedSlide({
 }
 
 function Logo() {
+  const { clinic, images } = useSiteContent()
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="Solace Dentalcare home">
+    <Link href="/" className="group flex items-center gap-3" aria-label={`${clinic.name} home`}>
       <span className="flex h-14 w-[78px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#175229] shadow-md transition-transform duration-300 group-hover:scale-[1.03] sm:h-[68px] sm:w-[94px]">
         <Image
-          src="/pix/solaceLogo.PNG"
-          alt="Solace Dentalcare Clinic logo"
+          src={images.logo}
+          alt={`${clinic.name} logo`}
           width={188}
           height={136}
           priority
@@ -365,6 +334,10 @@ export function ScrollProgress() {
 }
 
 export function SiteHeader() {
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+  const NAVIGATION = site.navigation
+
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -392,7 +365,7 @@ export function SiteHeader() {
     }
   }, [open])
 
-  const whatsappHref = whatsappLink()
+  const whatsappHref = whatsappLink(CLINIC_CONFIG)
   const phoneHref = phoneHrefFor(CLINIC_CONFIG.contact.phone)
 
   return (
@@ -420,6 +393,13 @@ export function SiteHeader() {
               <Phone className="size-4" />
             </a>
           ) : null}
+          <Link
+            href="/admin/login"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-secondary hover:text-secondary"
+          >
+            <LockKeyhole className="size-4" />
+            Admin login
+          </Link>
           <Link href="/contact#appointment">
             <Button className="group rounded-full px-5">
               Book an appointment
@@ -428,16 +408,25 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <button
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-200 lg:hidden ${
-            open ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-primary hover:border-secondary/50'
-          }`}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <HamburgerIcon open={open} />
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href="/admin/login"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-semibold text-primary"
+          >
+            <LockKeyhole className="size-3.5" />
+            Admin
+          </Link>
+          <button
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-200 ${
+              open ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-primary hover:border-secondary/50'
+            }`}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <HamburgerIcon open={open} />
+          </button>
+        </div>
       </div>
 
       <div
@@ -491,6 +480,13 @@ export function SiteHeader() {
             >
               <MessageCircle className="size-4 text-secondary" /> Chat on WhatsApp
             </a>
+            <Link
+              href="/admin/login"
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-full border border-border py-3 text-sm font-semibold text-primary transition-colors hover:border-secondary/40 hover:bg-muted"
+            >
+              <LockKeyhole className="size-4 text-secondary" /> Admin login
+            </Link>
           </div>
         </div>
       </nav>
@@ -534,53 +530,12 @@ function SectionHeading({
   )
 }
 
-const HERO_SLIDES = [
-  {
-    src: PIX.hero,
-    eyebrow: `Trusted Family Dental Care Since ${CLINIC_CONFIG.established}`,
-    title: 'Restoring Your Beautiful Smile',
-    body: 'Experience gentle, affordable, modern dental care at Solace Dentalcare — from routine checkups to restorative and cosmetic dentistry.',
-    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    secondaryCta: { label: 'See Services', href: '#services' },
-  },
-  {
-    src: PIX.reception,
-    eyebrow: 'A Warm Welcome in Najeera II',
-    title: 'Comfort From the Moment You Arrive',
-    body: 'Step into a calm, welcoming environment where our reception and clinical team guide every visit with patience and care.',
-    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    secondaryCta: { label: 'See Services', href: '#services' },
-  },
-  {
-    src: PIX.surgeryRoom,
-    eyebrow: 'Modern Dental Equipment',
-    title: 'Gentle Care in a Calm Surgery Space',
-    body: 'Clean, well-equipped treatment rooms designed to keep every dental visit and treatment procedure relaxed and stress-free.',
-    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    secondaryCta: { label: 'See Services', href: '#services' },
-  },
-  {
-    src: PIX.aboutPrimary,
-    eyebrow: 'Children, Teens & Adults',
-    title: 'Dental Care for the Whole Family',
-    body: 'Preventive, restorative, and cosmetic dentistry tailored for kids, teens, and adults, so that means everyone smiles with confidence.',
-    primaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    secondaryCta: { label: 'Learn More', href: '/about' },
-  },
-  {
-    src: PIX.clinicSign,
-    eyebrow: 'Find Us in Najeera II',
-    title: 'Easy to Spot. Easy to Reach.',
-    body: 'Look for the Solace Dentalcare Clinic sign opposite Najeera II Central Market — open daily for checkups, treatments, and family dental care.',
-    primaryCta: { label: 'Get Directions', href: CLINIC_CONFIG.location.mapsUrl },
-    secondaryCta: { label: 'Book Appointment', href: '/contact#appointment' },
-    contain: true,
-  },
-]
-
 export function HeroSection() {
+  const HERO_SLIDES = useSiteContent().heroSlides
+
   const { index, setIndex, go, pause, resume } = useAutoSlide(HERO_SLIDES.length, 4000)
   const slide = HERO_SLIDES[index] ?? HERO_SLIDES[0]
+  if (!slide) return null
 
   return (
     <section
@@ -707,9 +662,12 @@ export function HeroSection() {
 }
 
 export function QuickActions() {
-  const whatsappHref = whatsappLink()
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
+  const whatsappHref = whatsappLink(CLINIC_CONFIG)
   const phoneHref = phoneHrefFor(CLINIC_CONFIG.contact.phone)
-  const googleHref = googleBusinessHref()
+  const googleHref = googleBusinessHref(CLINIC_CONFIG)
 
   return (
     <section className="relative z-10 mx-auto -mt-4 max-w-7xl px-5 lg:px-8">
@@ -777,6 +735,10 @@ export function QuickActions() {
 }
 
 export function AboutSection() {
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+  const PIX = site.images
+
   return (
     <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28">
       <Reveal className="relative">
@@ -792,16 +754,16 @@ export function AboutSection() {
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/90 to-transparent p-6 pt-16">
             <p className="text-sm font-semibold text-secondary">Since {CLINIC_CONFIG.established}</p>
             <h3 className="mt-1 font-serif text-2xl leading-tight text-primary-foreground">
-              A calmer, kinder way to care for your smile.
+              {site.about.imageTitle}
             </h3>
           </div>
         </div>
       </Reveal>
       <Reveal delay={120}>
         <SectionHeading
-          eyebrow="About Solace Dentalcare"
-          title="Gentle care. Healthy smiles. Better experiences."
-          body="Solace Dentalcare provides professional dental services for children and adults, combining affordability, modern dentistry and compassionate patient care. We believe every visit should leave you feeling informed, comfortable and cared for."
+          eyebrow={site.about.eyebrow}
+          title={site.about.title}
+          body={site.about.body}
         />
         <Link
           href="/about"
@@ -814,24 +776,12 @@ export function AboutSection() {
   )
 }
 
-const CLINIC_GALLERY = [
-  {
-    src: PIX.reception,
-    eyebrow: 'Front desk',
-    title: 'Restoring your beautiful Smile starts at the front desk',
-    body: 'A calm welcome from the moment you arrive — our reception team is ready to guide your visit.',
-  },
-  {
-    src: PIX.surgeryRoom,
-    eyebrow: 'Treatment room 2',
-    title: 'Modern care in a calm surgery space',
-    body: 'Clean, well-equipped treatment rooms designed for comfort and focused dental care.',
-  },
-]
-
 export function ReceptionSection() {
+  const CLINIC_GALLERY = useSiteContent().gallery
+
   const { index, go, pause, resume } = useAutoSlide(CLINIC_GALLERY.length, 5500)
   const slide = CLINIC_GALLERY[index]
+  if (!slide) return null
 
   return (
     <section className="bg-muted/60">
@@ -961,130 +911,6 @@ type ServiceSlideCard = {
 }
 
 /** Ordered strictly Preventive → Restorative → Cosmetic, modeled on the reference carousel. */
-const SERVICE_CAROUSEL_CARDS: ServiceSlideCard[] = [
-  // Preventive Care
-  {
-    id: 'regular-checkups',
-    category: 'preventive',
-    categoryLabel: 'Preventive Care',
-    title: 'Regular Checkups',
-    description: 'Comprehensive oral examinations to detect concerns early and keep your family smiling with confidence.',
-    image: '/pix/checkup.webp',
-    imageAlt: 'Routine dental checkup at Solace Dentalcare',
-  },
-  {
-    id: 'professional-cleaning',
-    category: 'preventive',
-    categoryLabel: 'Preventive Care',
-    title: 'Professional Cleaning',
-    description: 'Gentle scaling and polishing to remove plaque, tartar, and stains for healthier gums and fresher breath.',
-    image: '/pix/cleaning-balanced.webp',
-    imageAlt: 'Professional teeth cleaning before and after scaling results',
-  },
-  {
-    id: 'dental-sealants',
-    category: 'preventive',
-    categoryLabel: 'Preventive Care',
-    title: 'Dental Sealants',
-    description: 'A quick, painless protective coating painted over back teeth grooves to shield against cavities.',
-    image: '/pix/Dental-Sealants.webp',
-    imageAlt: 'Dental sealants step-by-step protection against cavities',
-    contain: true,
-  },
-  {
-    id: 'space-maintainers',
-    category: 'preventive',
-    categoryLabel: 'Preventive Care',
-    title: 'Space Maintainers',
-    description: 'Custom-fitted appliances that hold open the space for incoming permanent teeth when a baby tooth is lost early.',
-    image: '/pix/space maintainer.jpeg',
-    imageAlt: 'Dental space maintainer holding room for an incoming permanent tooth',
-  },
-  // Restorative Services
-  {
-    id: 'dental-fillings',
-    category: 'restorative',
-    categoryLabel: 'Restorative Services',
-    title: 'Dental Fillings',
-    description: 'Tooth-coloured fillings that repair cavities cleanly and restore natural strength and comfort.',
-    image: '/pix/filling.webp',
-    imageAlt: 'Dental filling restoring a decayed tooth',
-  },
-  {
-    id: 'dental-crowns',
-    category: 'restorative',
-    categoryLabel: 'Restorative Services',
-    title: 'Dental Crowns',
-    description: 'Strong, natural-looking crowns that restore damaged or weakened teeth for lasting protection.',
-    image: '/pix/crowns-merged.webp',
-    imageAlt: 'Dental crown placement and finished restoration side by side',
-  },
-  {
-    id: 'dental-bridges',
-    category: 'restorative',
-    categoryLabel: 'Restorative Services',
-    title: 'Dental Bridges',
-    description: 'Durable dental bridges that replace missing teeth and restore natural chewing comfort and appearance.',
-    image: '/pix/dental-bridge.webp',
-    imageAlt: 'Dental bridge restoring a missing tooth',
-  },
-  {
-    id: 'root-canal',
-    category: 'restorative',
-    categoryLabel: 'Restorative Services',
-    title: 'Root Canal Treatments',
-    description: 'Gentle, pain-relieving root canal therapy to clear infection and save your natural tooth.',
-    image: '/pix/root-canal.webp',
-    imageAlt: 'Root canal treatment on a molar',
-  },
-  {
-    id: 'dental-implants',
-    category: 'restorative',
-    categoryLabel: 'Restorative Services',
-    title: 'Dental Implants',
-    description: 'Long-lasting, natural-looking tooth replacements anchored securely from root to crown.',
-    image: '/pix/dental-implant.webp',
-    imageAlt: 'Dental implant tooth replacement',
-  },
-  // Cosmetic Dentistry
-  {
-    id: 'teeth-whitening',
-    category: 'cosmetic',
-    categoryLabel: 'Cosmetic Dentistry',
-    title: 'Teeth Whitening',
-    description: 'Safe, professional whitening treatments for a noticeably brighter, more confident smile.',
-    image: '/pix/whitening-contrast.webp',
-    imageAlt: 'Teeth whitening before and after results at Solace Dentalcare',
-  },
-  {
-    id: 'braces',
-    category: 'cosmetic',
-    categoryLabel: 'Cosmetic Dentistry',
-    title: 'Braces',
-    description: 'Modern orthodontic braces to gently align teeth and create a balanced, confident smile.',
-    image: '/pix/braces-full.webp',
-    imageAlt: 'Dental braces options at Solace Dentalcare',
-  },
-  {
-    id: 'clear-aligners',
-    category: 'cosmetic',
-    categoryLabel: 'Cosmetic Dentistry',
-    title: 'Clear Aligners & Retainers',
-    description: 'Discreet, removable clear aligners and custom retainers to straighten and maintain your smile.',
-    image: '/pix/clear-aligners-stacked.webp',
-    imageAlt: 'Clear aligners and retainers at Solace Dentalcare',
-  },
-  {
-    id: 'tooth-gems',
-    category: 'cosmetic',
-    categoryLabel: 'Cosmetic Dentistry',
-    title: 'Tooth Gems',
-    description: 'Safe, painless dental jewelry bonded cleanly to your tooth for a subtle, sparkling smile accent.',
-    image: '/pix/tooth-gems.webp',
-    imageAlt: 'Tooth gems and dental jewelry at Solace Dentalcare',
-  },
-]
-
 function CategoryServiceSlideshow({
   title,
   description,
@@ -1237,26 +1063,9 @@ function CategoryServiceSlideshow({
 }
 
 export function ServicesSection({ showFullList = false }: { showFullList?: boolean }) {
-  const groups: { id: 'preventive' | 'restorative' | 'cosmetic'; title: string; description: string; intervalMs: number }[] = [
-    {
-      id: 'preventive',
-      title: 'Preventive Care',
-      description: 'Keep your smile healthy with regular checkups, cleanings, and protective sealants.',
-      intervalMs: 3400,
-    },
-    {
-      id: 'restorative',
-      title: 'Restorative Services',
-      description: 'Restore damaged or missing teeth with crowns, bridges, root canals, and implants.',
-      intervalMs: 3800,
-    },
-    {
-      id: 'cosmetic',
-      title: 'Cosmetic Dentistry',
-      description: 'Brighten and align your smile with whitening, braces, and clear aligners.',
-      intervalMs: 4200,
-    },
-  ]
+  const site = useSiteContent()
+  const SERVICES = site.services
+  const SERVICE_CAROUSEL_CARDS = site.serviceCards
 
   return (
     <section id="services" className="bg-background py-20 lg:py-28">
@@ -1266,7 +1075,7 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
             title="Comprehensive Dental Care"
           />
 
-        {groups.map((group) => (
+        {site.serviceGroups.map((group) => (
           <CategoryServiceSlideshow
             key={group.id}
             title={group.title}
@@ -1315,13 +1124,15 @@ export function ServicesSection({ showFullList = false }: { showFullList?: boole
 }
 
 export function PopularServices() {
+  const popularServices = useSiteContent().popularServices
   // Whitening leads; cleaning (and checkup) sit in the same slideshow to reduce clutter
   const slides = [
-    ...POPULAR_SERVICES.filter((service) => service.id === 'whitening'),
-    ...POPULAR_SERVICES.filter((service) => service.id !== 'whitening'),
+    ...popularServices.filter((service) => service.id === 'whitening'),
+    ...popularServices.filter((service) => service.id !== 'whitening'),
   ]
   const { index, go, pause, resume } = useAutoSlide(slides.length, 5500)
   const service = slides[index] ?? slides[0]
+  if (!service) return null
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
@@ -1410,6 +1221,9 @@ export function PopularServices() {
 }
 
 export function TrustSection() {
+  const site = useSiteContent()
+  const TRUST_POINTS = site.trustPoints
+
   return (
     <section className="bg-primary text-primary-foreground">
       <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
@@ -1417,13 +1231,13 @@ export function TrustSection() {
           <div className="max-w-2xl">
             <Eyebrow tone="dark">The Solace difference</Eyebrow>
             <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight tracking-tight text-primary-foreground text-balance sm:text-4xl lg:text-5xl">
-              Why choose Solace Dentalcare?
+              {site.trustIntro.title}
             </h2>
             <p className="mt-5 text-base leading-7 text-primary-foreground/70">
-              At Solace, we believe a dental visit should bring you solace — relief, comfort, great experience, and peace of mind. Not fear.
+              {site.trustIntro.body}
             </p>
             <p className="mt-4 text-base leading-7 text-primary-foreground/70">
-              We combine gentle, modern dentistry with honest prices and real care for you and your family.
+              {site.trustIntro.body2}
             </p>
           </div>
           <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -1446,6 +1260,7 @@ export function TrustSection() {
 }
 
 export function TimelineSection() {
+  const APPOINTMENT_STEPS = useSiteContent().appointmentSteps
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
       <SectionHeading
@@ -1475,6 +1290,8 @@ export function TimelineSection() {
 }
 
 export function ValuesSection() {
+  const VALUES = useSiteContent().values
+
   return (
     <section className="bg-muted/60">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-28">
@@ -1504,6 +1321,8 @@ export function ValuesSection() {
 }
 
 export function MissionSection() {
+  const PIX = useSiteContent().images
+
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
       <div className="grid gap-5 md:grid-cols-2">
@@ -1520,7 +1339,7 @@ export function MissionSection() {
             <SmileMark className="absolute -right-3 -top-1 size-24 text-secondary-foreground/15" />
             <p className="text-sm font-semibold text-secondary-foreground/80">Our vision</p>
             <p className="mt-8 font-serif text-3xl leading-tight">
-              To be the choice for quality, affordable oral health services in the country through continuous quality improvement.
+              {useSiteContent().vision}
             </p>
           </div>
         </div>
@@ -1537,7 +1356,7 @@ export function MissionSection() {
             <SmileMark className="absolute -right-3 -top-1 size-24 text-secondary/10" />
             <p className="text-sm font-semibold text-secondary">Our mission</p>
             <p className="mt-8 font-serif text-3xl leading-tight text-primary">
-              To deliver the best possible dental care and experience to our clients.
+              {useSiteContent().mission}
             </p>
           </div>
         </div>
@@ -1548,9 +1367,13 @@ export function MissionSection() {
 
 /** Team section — group photo banner + smooth 4:5 portrait carousel for staff. */
 export function TeamSection() {
+  const site = useSiteContent()
+  const TEAM_MEMBERS = site.team
+  const PIX = site.images
+
   const teamSlides = TEAM_MEMBERS.map((member) => ({
     ...member,
-    photo: TEAM_PHOTOS[member.id] ?? null,
+    photo: member.image || null,
   }))
 
   const { index, setIndex, go, pause, resume } = useAutoSlide(teamSlides.length, 3800)
@@ -1672,6 +1495,9 @@ export function TeamSection() {
 }
 
 export function TestimonialsSection({ compact = false }: { compact?: boolean }) {
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
   const [showAll, setShowAll] = useState(false)
   const allReviews = CLINIC_CONFIG.reviews ?? []
 
@@ -1680,8 +1506,8 @@ export function TestimonialsSection({ compact = false }: { compact?: boolean }) 
     : allReviews.slice(0, 2)
 
   const hasMore = allReviews.length > visibleReviews.length
-  const googleHref = googleBusinessHref()
-  const { average, count, hasReviews } = reviewSummary()
+  const googleHref = googleBusinessHref(CLINIC_CONFIG)
+  const { average, count, hasReviews } = reviewSummary(CLINIC_CONFIG)
 
   return (
     <section className={compact ? 'mx-auto max-w-7xl px-5 py-16 lg:px-8' : 'mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32'}>
@@ -1755,7 +1581,10 @@ export function TestimonialsSection({ compact = false }: { compact?: boolean }) 
 }
 
 export function FAQSection({ compact = false }: { compact?: boolean }) {
-  const [active, setActive] = useState<string | null>(compact ? FAQ_ITEMS[0].id : null)
+  const site = useSiteContent()
+  const FAQ_ITEMS = site.faqs
+  const CLINIC_CONFIG = site.clinic
+  const [active, setActive] = useState<string | null>(compact ? FAQ_ITEMS[0]?.id ?? null : null)
   const [query, setQuery] = useState('')
 
   const items = compact
@@ -1839,7 +1668,7 @@ export function FAQSection({ compact = false }: { compact?: boolean }) {
           <p className="max-w-md text-sm text-muted-foreground">
             Our team is happy to walk you through anything that isn&apos;t covered here.
           </p>
-          <a href={whatsappLink('Hi, I have a question about your services.')} target="_blank" rel="noreferrer" className="mt-2">
+          <a href={whatsappLink(CLINIC_CONFIG, 'Hi, I have a question about your services.')} target="_blank" rel="noreferrer" className="mt-2">
             <Button className="rounded-full">
               <MessageCircle data-icon="inline-start" /> Ask on WhatsApp
             </Button>
@@ -1869,6 +1698,8 @@ const inputClass =
   'h-12 rounded-xl border border-border bg-background px-4 font-normal text-foreground outline-none ring-secondary/40 transition placeholder:text-muted-foreground/70 focus:border-secondary focus:ring-2'
 
 export function AppointmentForm() {
+  const SERVICES = useSiteContent().services
+
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
@@ -1984,7 +1815,11 @@ export function AppointmentSection() {
 }
 
 export function LocationMap() {
-  const googleHref = googleBusinessHref()
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+  const PIX = site.images
+
+  const googleHref = googleBusinessHref(CLINIC_CONFIG)
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
       <SectionHeading
@@ -2013,7 +1848,7 @@ export function LocationMap() {
         </div>
         <div className="overflow-hidden rounded-[2rem] border border-border shadow-xl">
           <iframe
-            src={googleMapsEmbedSrc()}
+            src={googleMapsEmbedSrc(CLINIC_CONFIG)}
             title="Solace Dentalcare location on Google Maps"
             className="h-[280px] w-full sm:h-[380px] lg:h-full lg:min-h-[380px]"
             loading="lazy"
@@ -2038,7 +1873,10 @@ export function LocationMap() {
 }
 
 export function FinalCTA() {
-  const whatsappHref = whatsappLink('Hello Solace Dentalcare, I would like to book an appointment.')
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
+  const whatsappHref = whatsappLink(CLINIC_CONFIG, 'Hello Solace Dentalcare, I would like to book an appointment.')
   return (
     <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
       <div className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-12 text-center sm:px-12 sm:py-16">
@@ -2072,7 +1910,11 @@ export function FinalCTA() {
 }
 
 export function SiteFooter() {
-  const whatsappHref = whatsappLink()
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+  const NAVIGATION = site.navigation
+
+  const whatsappHref = whatsappLink(CLINIC_CONFIG)
   const facebookHref = CLINIC_CONFIG.social.facebook || 'https://www.facebook.com/'
   const followUs = [
     { href: whatsappHref !== '#' ? whatsappHref : '', icon: MessageCircle, label: 'WhatsApp' },
@@ -2166,7 +2008,7 @@ export function SiteFooter() {
                 <MapPin className="size-4 shrink-0 text-secondary" />
                 {CLINIC_CONFIG.location.address}
               </p>
-              <a href={googleBusinessHref()} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-semibold text-primary hover:text-accent">
+              <a href={googleBusinessHref(CLINIC_CONFIG)} target="_blank" rel="noreferrer" className="flex items-center gap-2 font-semibold text-primary hover:text-accent">
                 <Star className="size-4 shrink-0 text-accent" />
                 View us on Google Business
               </a>
@@ -2174,7 +2016,12 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Solace Dentalcare. All rights reserved.</p>
+          <p>
+            © 2026 Solace Dentalcare. All rights reserved.
+            <Link href="/admin/login" className="ml-3 font-semibold text-primary hover:text-secondary">
+              Admin login
+            </Link>
+          </p>
           <p className="sm:text-right">
             Developed by <span className="font-medium text-primary/80">Baliddawa Allan</span>
             <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 sm:justify-end">
@@ -2193,7 +2040,10 @@ export function SiteFooter() {
 }
 
 export function FloatingWhatsApp() {
-  const href = whatsappLink('Hello Solace Dentalcare, I would like to inquire about your dental services.')
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
+  const href = whatsappLink(CLINIC_CONFIG, 'Hello Solace Dentalcare, I would like to inquire about your dental services.')
   return (
     <a
       href={href}
@@ -2232,9 +2082,12 @@ export function BackToTop() {
 }
 
 export function StickyMobileCTA() {
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
   const [visible, setVisible] = useState(false)
   const phoneHref = phoneHrefFor(CLINIC_CONFIG.contact.phone)
-  const whatsappHref = whatsappLink('Hello Solace Dentalcare, I would like to book an appointment.')
+  const whatsappHref = whatsappLink(CLINIC_CONFIG, 'Hello Solace Dentalcare, I would like to book an appointment.')
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400)
@@ -2298,29 +2151,10 @@ export function HomePage() {
 }
 
 export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faqs' | 'contact' }) {
-  const content = {
-    about: { eyebrow: 'About Solace Dentalcare', title: 'Care that puts people first.', body: CLINIC_CONFIG.description },
-    services: {
-      eyebrow: 'Our services',
-      title: 'Comprehensive care for every smile.',
-      body: 'Explore preventive, restorative and cosmetic dental services for children and adults.',
-    },
-    team: {
-      eyebrow: 'Our dental team',
-      title: 'Meet the people behind your care.',
-      body: 'Our team information will be updated as staff profiles become available.',
-    },
-    faqs: {
-      eyebrow: 'FAQs',
-      title: 'Questions, answered with care.',
-      body: 'Find helpful information about common dental concerns and visiting our clinic.',
-    },
-    contact: {
-      eyebrow: 'Contact Solace Dentalcare',
-      title: 'Have a question or need dental care?',
-      body: "We're here to help. Reach out to our team and we'll help you find the right next step.",
-    },
-  }[type]
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
+  const content = site.pages[type]
   return (
     <>
       <ScrollProgress />
@@ -2367,6 +2201,9 @@ export function InnerPage({ type }: { type: 'about' | 'services' | 'team' | 'faq
 }
 
 export function ContactDetails() {
+  const site = useSiteContent()
+  const CLINIC_CONFIG = site.clinic
+
   const facebookHref = CLINIC_CONFIG.social.facebook || 'https://www.facebook.com/'
   return (
     <div className="grid gap-4 text-sm text-muted-foreground">
@@ -2386,7 +2223,7 @@ export function ContactDetails() {
         <Facebook className="size-5 shrink-0 text-secondary" />
         Facebook · Solace Dentalcare
       </a>
-      <a href={googleBusinessHref()} target="_blank" rel="noreferrer" className="flex items-center gap-3 font-semibold text-primary hover:text-accent">
+      <a href={googleBusinessHref(CLINIC_CONFIG)} target="_blank" rel="noreferrer" className="flex items-center gap-3 font-semibold text-primary hover:text-accent">
         <Star className="size-5 shrink-0 text-accent" />
         View us on Google Business
       </a>
@@ -2421,4 +2258,3 @@ export function EmptyTestimonials() {
   )
 }
 
-export { SERVICES, CLINIC_CONFIG }

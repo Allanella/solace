@@ -9,6 +9,10 @@ __v0_jsx-dev-runtime.ts
 # Environment variables
 .env*.local
 
+# Local CMS data and uploads
+/data/
+/public/uploads/
+
 # Common ignores
 node_modules
 .next/
