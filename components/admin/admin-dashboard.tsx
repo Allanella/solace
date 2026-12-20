@@ -52,6 +52,39 @@ function Field({
   )
 }
 
+const MAX_IMAGE_WIDTH = 1600
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024 // Vercel rejects request bodies over ~4.5 MB
+
+// Shrinks big photos in the browser before upload (keeps transparency via WebP).
+async function compressImage(file: File): Promise<File> {
+  if (file.size <= 1024 * 1024 || file.type === 'image/gif') return file
+
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale = Math.min(1, MAX_IMAGE_WIDTH / bitmap.width)
+    const width = Math.round(bitmap.width * scale)
+    const height = Math.round(bitmap.height * scale)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return file
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/webp', 0.82),
+    )
+    if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file
+
+    const baseName = file.name.replace(/\.[^.]+$/, '')
+    return new File([blob], baseName + '.webp', { type: 'image/webp' })
+  } catch {
+    return file
+  }
+}
+
 function ImageField({
   label,
   value,
@@ -66,24 +99,44 @@ function ImageField({
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
 
-  async function onFile(file?: File) {
-    if (!file) return
+  async function onFile(original?: File) {
+    if (!original) return
     setUploading(true)
     setError('')
-    const form = new FormData()
-    form.append('file', file)
-    const response = await fetch('/api/admin/upload', { method: 'POST', body: form })
-    const data = (await response.json()) as { url?: string; error?: string }
-    if (!response.ok || !data.url) {
-      setUploading(false)
-      setError(data.error || 'Upload failed.')
-      return
-    }
-    onChange(data.url)
+
     try {
-      await onUploaded?.(data.url)
+      const file = await compressImage(original)
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setError('This image is still too large after resizing. Please choose a smaller one.')
+        setUploading(false)
+        return
+      }
+
+      const form = new FormData()
+      form.append('file', file)
+      const response = await fetch('/api/admin/upload', { method: 'POST', body: form })
+
+      let data: { url?: string; error?: string } = {}
+      try {
+        data = (await response.json()) as { url?: string; error?: string }
+      } catch {
+        // the server replied with something that is not JSON
+      }
+
+      if (!response.ok || !data.url) {
+        setUploading(false)
+        setError(data.error || 'Upload failed (' + response.status + ').')
+        return
+      }
+
+      onChange(data.url)
+      try {
+        await onUploaded?.(data.url)
+      } catch {
+        setError('Image uploaded, but saving to the website failed. Click Save changes.')
+      }
     } catch {
-      setError('Image uploaded, but saving to the website failed. Click Save changes.')
+      setError('Upload failed. Check your connection and try again.')
     }
     setUploading(false)
   }
@@ -104,9 +157,12 @@ function ImageField({
         {uploading ? 'Uploading and saving…' : 'Upload new image'}
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
-          onChange={(event) => onFile(event.target.files?.[0])}
+          onChange={(event) => {
+            void onFile(event.target.files?.[0])
+            event.target.value = ''
+          }}
         />
       </label>
       {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
