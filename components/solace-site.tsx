@@ -1702,6 +1702,7 @@ export function AppointmentForm() {
 
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   if (submitted) {
     return (
@@ -1723,16 +1724,42 @@ export function AppointmentForm() {
   return (
     <form
       className="grid gap-5"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault()
         if (submitting) return
+        const form = event.currentTarget
+        const data = new FormData(form)
         setSubmitting(true)
-        window.setTimeout(() => {
-          setSubmitting(false)
+        setError('')
+        try {
+          const response = await fetch('/api/bookings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: String(data.get('name') || ''),
+              phone: String(data.get('phone') || ''),
+              email: String(data.get('email') || ''),
+              date: String(data.get('date') || ''),
+              service: String(data.get('service') || ''),
+              message: String(data.get('message') || ''),
+              company: String(data.get('company') || ''),
+            }),
+          })
+          const result = (await response.json()) as { error?: string }
+          if (!response.ok) {
+            setError(result.error || 'Could not send this request. Please try again.')
+            setSubmitting(false)
+            return
+          }
+          form.reset()
           setSubmitted(true)
-        }, 700)
+        } catch {
+          setError('Could not send this request. Please check your connection and try again.')
+        }
+        setSubmitting(false)
       }}
     >
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField label="Full name">
           <input required name="name" className={inputClass} placeholder="Your name" />
@@ -1765,6 +1792,7 @@ export function AppointmentForm() {
           placeholder="Tell us a little about your dental concern"
         />
       </FormField>
+      {error ? <p className="text-sm font-semibold text-red-600">{error}</p> : null}
       <Button type="submit" size="lg" disabled={submitting} className="w-full rounded-full sm:w-fit">
         {submitting ? (
           <>

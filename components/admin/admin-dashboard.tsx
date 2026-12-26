@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
+import { AdminBookings } from '@/components/admin/admin-bookings'
 import type { SiteContent } from '@/lib/cms/types'
 
 const TABS = [
+  'Bookings',
   'Clinic',
   'Home',
   'About',
@@ -172,7 +174,7 @@ function ImageField({
 
 export function AdminDashboard() {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('Clinic')
+  const [tab, setTab] = useState<Tab>('Bookings')
   const [content, setContent] = useState<SiteContent | null>(null)
   const [storageMode, setStorageMode] = useState('')
   const [status, setStatus] = useState('')
@@ -262,9 +264,11 @@ export function AdminDashboard() {
             <Button variant="outline" className="rounded-full" onClick={logout}>
               Log out
             </Button>
-            <Button className="rounded-full" onClick={save} disabled={saving}>
-              {saving ? 'Saving…' : 'Save changes'}
-            </Button>
+            {tab !== 'Bookings' ? (
+              <Button className="rounded-full" onClick={save} disabled={saving}>
+                {saving ? 'Saving…' : 'Save changes'}
+              </Button>
+            ) : null}
           </div>
         </div>
       </header>
@@ -286,11 +290,17 @@ export function AdminDashboard() {
         </aside>
 
         <section className="rounded-[2rem] border border-border bg-card p-5 shadow-sm sm:p-8">
-          <p className="mb-2 text-sm text-muted-foreground">{storageNote}</p>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Edit text, then click Save changes. Uploaded photos are saved to the website automatically.
-          </p>
-          {status ? <p className="mb-4 text-sm font-semibold text-primary">{status}</p> : null}
+          {tab !== 'Bookings' ? (
+            <>
+              <p className="mb-2 text-sm text-muted-foreground">{storageNote}</p>
+              <p className="mb-4 text-sm text-muted-foreground">
+                Edit text, then click Save changes. Uploaded photos are saved to the website automatically.
+              </p>
+              {status ? <p className="mb-4 text-sm font-semibold text-primary">{status}</p> : null}
+            </>
+          ) : null}
+
+          {tab === 'Bookings' && <AdminBookings />}
 
           {tab === 'Clinic' && (
             <div className="grid gap-4 md:grid-cols-2">
